@@ -121,7 +121,7 @@ export default function ProjectDetailPage() {
               href={`https://${project.productionDomain}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--primary)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-[#090D16]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] bg-[var(--primary-fill)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
             >
               <span>Open Production</span>
               <ExternalLinkIcon className="h-3.5 w-3.5" />

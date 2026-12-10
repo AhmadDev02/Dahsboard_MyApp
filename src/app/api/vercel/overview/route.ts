@@ -6,6 +6,7 @@ import {
   fetchBillingUsageSummary,
   fetchDeployments,
   fetchProjects,
+  fetchVercelBlobStores,
   fetchVercelTeams,
 } from "@/lib/vercel/services";
 
@@ -39,30 +40,32 @@ export async function GET(request: NextRequest) {
 
   const accountSlug = activeTeam?.slug ?? auth.session.user.username;
 
-  const [projectsResult, deploymentsResult, billingResult] = await Promise.all([
-    fetchProjects(auth.vercelToken, requestedTeamId, accountSlug).catch(
-      (err) => {
+  const [projectsResult, deploymentsResult, billingResult, apiBlobStores] =
+    await Promise.all([
+      fetchProjects(auth.vercelToken, requestedTeamId, accountSlug).catch(
+        (err) => {
+          partialErrors.push(
+            err instanceof VercelApiError
+              ? `Projects: ${err.message}`
+              : "Projects could not be loaded."
+          );
+          return null;
+        }
+      ),
+      fetchDeployments(auth.vercelToken, requestedTeamId, {
+        since: sinceMs,
+        limit: 100,
+      }).catch((err) => {
         partialErrors.push(
           err instanceof VercelApiError
-            ? `Projects: ${err.message}`
-            : "Projects could not be loaded."
+            ? `Deployments: ${err.message}`
+            : "Recent deployments could not be loaded."
         );
         return null;
-      }
-    ),
-    fetchDeployments(auth.vercelToken, requestedTeamId, {
-      since: sinceMs,
-      limit: 100,
-    }).catch((err) => {
-      partialErrors.push(
-        err instanceof VercelApiError
-          ? `Deployments: ${err.message}`
-          : "Recent deployments could not be loaded."
-      );
-      return null;
-    }),
-    fetchBillingUsageSummary(auth.vercelToken, requestedTeamId),
-  ]);
+      }),
+      fetchBillingUsageSummary(auth.vercelToken, requestedTeamId),
+      fetchVercelBlobStores(auth.vercelToken, requestedTeamId),
+    ]);
 
   if (projectsResult === null && deploymentsResult === null) {
     return NextResponse.json(
@@ -75,7 +78,11 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const storage = buildStorageOverview(auth.blobStores);
+  const storage = buildStorageOverview(
+    auth.blobStores,
+    undefined,
+    apiBlobStores
+  );
 
   return NextResponse.json(
     {

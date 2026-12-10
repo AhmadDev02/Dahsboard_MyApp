@@ -171,7 +171,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={openLoginModal}
-                className="mt-3 inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--primary)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-[#090D16]"
+                className="mt-3 inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--primary-fill)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
               >
                 Sign In to Vercel
               </button>

@@ -581,7 +581,7 @@ export default function OverviewPage() {
                     </p>
                     <Link
                       href="/storage"
-                      className="mt-3 inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--primary)] px-3.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] dark:text-[#090D16]"
+                      className="mt-3 inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--primary-fill)] px-3.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                     >
                       Configure Blob Store
                     </Link>

@@ -367,7 +367,7 @@ export default function ProjectsPage() {
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3.5">
                 <Link
                   href={`/projects/${encodeURIComponent(project.id)}`}
-                  className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-[10px] bg-[var(--primary-soft)] px-3 text-xs font-semibold text-[var(--primary-soft-text)] hover:bg-[var(--primary)] hover:text-white dark:hover:text-[#090D16]"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-[10px] bg-[var(--primary-soft)] px-3 text-xs font-semibold text-[var(--primary-soft-text)] hover:bg-[var(--primary-fill)] hover:text-white"
                 >
                   Inspect Project
                 </Link>

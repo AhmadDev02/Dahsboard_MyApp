@@ -107,7 +107,7 @@ export interface BlobStoreConfigPublic {
   name: string;
   projectName: string | null;
   region: string | null;
-  source: "env" | "session";
+  source: "env" | "session" | "vercel_api";
 }
 
 export interface BlobItemPublic {

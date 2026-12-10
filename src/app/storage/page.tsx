@@ -17,7 +17,7 @@ import {
 import type { StorageOverviewResponse } from "@/lib/types";
 
 export default function StoragePage() {
-  const { session, sessionLoading, refreshCounter } = useApp();
+  const { session, sessionLoading, selectedTeamId, refreshCounter } = useApp();
 
   const [storage, setStorage] = useState<StorageOverviewResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -41,7 +41,7 @@ export default function StoragePage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = new URLSearchParams();
+      const qs = new URLSearchParams({ teamId: selectedTeamId });
       if (prefixSearch.trim()) qs.set("prefix", prefixSearch.trim());
       const res = await fetch(`/api/vercel/storage?${qs.toString()}`, {
         cache: "no-store",
@@ -59,7 +59,7 @@ export default function StoragePage() {
     } finally {
       setLoading(false);
     }
-  }, [session.authenticated, prefixSearch]);
+  }, [session.authenticated, selectedTeamId, prefixSearch]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -181,7 +181,7 @@ export default function StoragePage() {
               type="button"
               onClick={() => handleScan()}
               disabled={scanning}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[var(--primary)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60 dark:text-[#090D16]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] bg-[var(--primary-fill)] px-4 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               <RefreshIcon className="h-4 w-4" />
               <span>{scanning ? "Scanning..." : "Scan All Stores"}</span>
@@ -303,7 +303,7 @@ export default function StoragePage() {
               <button
                 type="submit"
                 disabled={formSaving}
-                className="min-h-[44px] rounded-[10px] bg-[var(--primary)] px-5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60 dark:text-[#090D16]"
+                className="min-h-[44px] rounded-[10px] bg-[var(--primary-fill)] px-5 text-xs font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {formSaving ? "Verifying & Scanning..." : "Connect & Scan"}
               </button>
@@ -453,14 +453,29 @@ export default function StoragePage() {
                       </td>
                       <td className="py-3 text-right">
                         <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleScan(store.id)}
-                            disabled={scanning}
-                            className="min-h-[34px] rounded-[8px] border border-[var(--border)] px-2.5 font-medium text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
-                          >
-                            Scan
-                          </button>
+                          {store.source === "vercel_api" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStoreName(store.name);
+                                setStoreProject(store.projectName ?? "");
+                                setStoreRegion(store.region ?? "");
+                                setShowAddForm(true);
+                              }}
+                              className="min-h-[34px] rounded-[8px] border border-[var(--border)] px-2.5 font-medium text-[var(--primary-soft-text)] hover:bg-[var(--primary-soft)]"
+                            >
+                              Connect RW Token
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleScan(store.id)}
+                              disabled={scanning}
+                              className="min-h-[34px] rounded-[8px] border border-[var(--border)] px-2.5 font-medium text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                            >
+                              Scan
+                            </button>
+                          )}
                           {store.source === "session" ? (
                             <button
                               type="button"
@@ -505,14 +520,29 @@ export default function StoragePage() {
                       {store.blobCount ?? 0} files
                     </span>
                     <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleScan(store.id)}
-                        disabled={scanning}
-                        className="min-h-[40px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 font-medium text-[var(--foreground)]"
-                      >
-                        Scan
-                      </button>
+                      {store.source === "vercel_api" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStoreName(store.name);
+                            setStoreProject(store.projectName ?? "");
+                            setStoreRegion(store.region ?? "");
+                            setShowAddForm(true);
+                          }}
+                          className="min-h-[40px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 font-medium text-[var(--primary-soft-text)]"
+                        >
+                          Connect Token
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleScan(store.id)}
+                          disabled={scanning}
+                          className="min-h-[40px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 font-medium text-[var(--foreground)]"
+                        >
+                          Scan
+                        </button>
+                      )}
                       {store.source === "session" ? (
                         <button
                           type="button"

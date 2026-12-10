@@ -2,6 +2,7 @@ import { mapDeploymentCategory } from "../format";
 import type {
   BillingUsageServiceItem,
   BillingUsageSummary,
+  BlobStoreSnapshot,
   DeploymentDetail,
   DeploymentEventItem,
   DeploymentSummary,
@@ -542,5 +543,45 @@ export async function fetchBillingUsageSummary(
       currency: null,
       serviceBreakdown: [],
     };
+  }
+}
+
+export async function fetchVercelBlobStores(
+  token: string,
+  teamId?: string | null
+): Promise<BlobStoreSnapshot[]> {
+  try {
+    const data = await vercelFetch<{
+      stores?: Array<{
+        id: string;
+        name: string;
+        type?: string;
+        region?: string | null;
+        size?: number;
+        count?: number;
+        updatedAt?: number;
+        projectsMetadata?: Array<{ name?: string }>;
+      }>;
+    }>("/v1/storage/stores", { token, teamId });
+
+    return (data.stores ?? [])
+      .filter((s) => s.type === "blob")
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        projectName: s.projectsMetadata?.[0]?.name ?? null,
+        region: s.region ?? null,
+        source: "vercel_api" as const,
+        status: "connected" as const,
+        blobCount: typeof s.count === "number" ? s.count : null,
+        totalBytes: typeof s.size === "number" ? s.size : null,
+        lastScannedAt: s.updatedAt
+          ? new Date(s.updatedAt).toISOString()
+          : new Date().toISOString(),
+        error: null,
+        truncated: false,
+      }));
+  } catch {
+    return [];
   }
 }

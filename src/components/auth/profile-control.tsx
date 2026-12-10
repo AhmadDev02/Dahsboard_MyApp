@@ -53,7 +53,7 @@ export function ProfileControl() {
         aria-label="Profile sign in"
         className="inline-flex min-h-[44px] items-center gap-2.5 rounded-[12px] border border-[var(--primary)]/35 bg-[var(--primary-soft)] px-3.5 text-sm font-medium text-[var(--primary-soft-text)] transition-colors hover:border-[var(--primary)]"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary)] text-white dark:text-[#090D16]">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary-fill)] text-white">
           <ProfileIcon className="h-4 w-4" />
         </span>
         <span>Sign In</span>
@@ -86,7 +86,7 @@ export function ProfileControl() {
             className="h-7 w-7 rounded-full border border-[var(--border)] object-cover"
           />
         ) : (
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-semibold text-white dark:text-[#090D16]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--primary-fill)] text-xs font-semibold text-white">
             {initials}
           </span>
         )}

@@ -115,9 +115,10 @@ export async function scanBlobStore(
 
 export function buildStorageOverview(
   stores: Array<StoredBlobStore & { source: "env" | "session" }>,
-  prefixFilter?: string
+  prefixFilter?: string,
+  apiDiscoveredStores: BlobStoreSnapshot[] = []
 ): StorageOverviewResponse {
-  if (stores.length === 0) {
+  if (stores.length === 0 && apiDiscoveredStores.length === 0) {
     return {
       configured: false,
       stores: [],
@@ -193,6 +194,35 @@ export function buildStorageOverview(
     allItems.push(...cached.items);
   }
 
+  for (const apiStore of apiDiscoveredStores) {
+    const alreadyCovered = snapshots.some(
+      (s) => s.id === apiStore.id || s.name === apiStore.name
+    );
+    if (alreadyCovered) {
+      continue;
+    }
+    snapshots.push(apiStore);
+    if (apiStore.totalBytes !== null && apiStore.blobCount !== null) {
+      hasAnyScanned = true;
+      totalFiles += apiStore.blobCount;
+      totalBytes += apiStore.totalBytes;
+
+      if (!largestStore || apiStore.totalBytes > largestStore.totalBytes) {
+        largestStore = {
+          id: apiStore.id,
+          name: apiStore.name,
+          totalBytes: apiStore.totalBytes,
+        };
+      }
+    }
+    if (
+      apiStore.lastScannedAt &&
+      (!latestScanIso || apiStore.lastScannedAt > latestScanIso)
+    ) {
+      latestScanIso = apiStore.lastScannedAt;
+    }
+  }
+
   const normalizedPrefix = prefixFilter?.trim().toLowerCase();
   const filteredItems = normalizedPrefix
     ? allItems.filter((item) =>
@@ -203,7 +233,7 @@ export function buildStorageOverview(
   return {
     configured: true,
     stores: snapshots,
-    totalStores: stores.length,
+    totalStores: snapshots.length,
     totalFiles: hasAnyScanned ? totalFiles : null,
     totalBytes: hasAnyScanned ? totalBytes : null,
     largestStore,

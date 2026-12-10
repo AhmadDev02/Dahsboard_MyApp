@@ -152,14 +152,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col p-2 sm:p-4 lg:p-5">
-        <div className="panel-elevated flex flex-1 overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)]">
+      <div className="flex min-h-screen w-full bg-[var(--surface)]">
           {/* Desktop / Tablet Sidebar */}
           <aside
             aria-label="Primary navigation"
             className={cn(
-              "hidden shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-[width] duration-200 md:flex",
-              collapsed ? "w-[74px]" : "w-[240px]"
+              "hidden min-h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] transition-[width] duration-200 md:flex",
+              collapsed ? "w-[74px]" : "w-[248px]"
             )}
           >
             <div
@@ -432,12 +431,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <main
               id="main-content"
-              className="flex-1 bg-[var(--surface-muted)]/45 px-4 py-5 pb-24 sm:px-6 md:pb-6"
+              className="flex-1 bg-[var(--background)] px-4 py-5 pb-24 sm:px-6 lg:px-8 md:pb-8"
             >
               {children}
             </main>
           </div>
-        </div>
       </div>
 
       {/* Mobile Navigation Drawer */}

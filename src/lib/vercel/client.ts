@@ -35,6 +35,7 @@ const ALLOWED_PATH_PREFIXES = [
   "/v13/deployments",
   "/v2/deployments",
   "/v1/billing/charges",
+  "/v1/storage/stores",
   "/storage/stores",
 ];
 

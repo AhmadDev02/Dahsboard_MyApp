@@ -4,6 +4,7 @@ import { z } from "zod";
 import { writeSessionCookie } from "@/lib/auth/session";
 import { buildStorageOverview, scanBlobStore } from "@/lib/vercel/blob";
 import { requireVercelCredentials } from "@/lib/vercel/route-auth";
+import { fetchVercelBlobStores } from "@/lib/vercel/services";
 
 const AddBlobStoreSchema = z.object({
   name: z.string().trim().min(1, "Store name is required").max(80),
@@ -23,7 +24,9 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const prefix = searchParams.get("prefix") ?? undefined;
-  const overview = buildStorageOverview(auth.blobStores, prefix);
+  const teamId = searchParams.get("teamId") ?? auth.defaultTeamId;
+  const apiBlobStores = await fetchVercelBlobStores(auth.vercelToken, teamId);
+  const overview = buildStorageOverview(auth.blobStores, prefix, apiBlobStores);
 
   return NextResponse.json(overview, {
     headers: { "Cache-Control": "no-store" },

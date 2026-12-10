@@ -267,7 +267,7 @@ function LoginModalContent() {
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[44px] rounded-[10px] bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60 dark:text-[#090D16]"
+              className="min-h-[44px] rounded-[10px] bg-[var(--primary-fill)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {submitting ? "Verifying..." : "Sign in & Load Data"}
             </button>

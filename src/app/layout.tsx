@@ -27,9 +27,7 @@ const themeInitScript = `
 (function() {
   try {
     var saved = localStorage.getItem('vcc_theme');
-    var theme = saved === 'dark' || saved === 'light'
-      ? saved
-      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
