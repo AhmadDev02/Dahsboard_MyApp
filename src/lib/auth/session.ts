@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { AuthSession, SessionUser } from "../types";
 
 export const SESSION_COOKIE_NAME = "vcc_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days persistent login
 
 export interface StoredBlobStore {
   id: string;
@@ -117,6 +117,7 @@ export async function writeSessionCookie(
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
+    expires: new Date(Date.now() + SESSION_TTL_SECONDS * 1000),
   });
 }
 

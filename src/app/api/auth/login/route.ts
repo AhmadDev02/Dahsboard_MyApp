@@ -9,6 +9,8 @@ import {
 import { VercelApiError } from "@/lib/vercel/client";
 import { fetchVercelUser } from "@/lib/vercel/services";
 
+export const dynamic = "force-dynamic";
+
 const LoginSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("token"),
