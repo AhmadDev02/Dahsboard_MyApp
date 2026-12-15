@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vercel Control Center",
+  title: "My AhDev App Dashboard",
   description:
-    "Monitor Vercel projects, production deployments, active environments, and Vercel Blob inventory in one place.",
+    "Monitor active Vercel apps, deployments, Blob storage, and GitHub repositories and coding progress in one place.",
 };
 
 const themeInitScript = `

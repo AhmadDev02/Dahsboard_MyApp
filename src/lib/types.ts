@@ -21,6 +21,60 @@ export interface AuthSession {
   hasServerToken: boolean;
   hasPasswordProtection: boolean;
   blobStoresCount: number;
+  githubConfigured: boolean;
+  githubUsername: string | null;
+}
+
+export interface GitHubUserSummary {
+  login: string;
+  name: string | null;
+  avatarUrl: string | null;
+  htmlUrl: string;
+  publicRepos: number;
+  totalPrivateRepos: number | null;
+}
+
+export interface GitHubRepoSummary {
+  id: number;
+  name: string;
+  fullName: string;
+  owner: string;
+  private: boolean;
+  htmlUrl: string;
+  description: string | null;
+  language: string | null;
+  defaultBranch: string;
+  stargazersCount: number;
+  openIssuesCount: number;
+  pushedAt: string;
+  updatedAt: string;
+}
+
+export interface GitHubCommitItem {
+  sha: string;
+  shortSha: string;
+  message: string;
+  authorName: string;
+  authorAvatar: string | null;
+  date: string;
+  htmlUrl: string;
+  repoFullName: string;
+}
+
+export interface GitHubDailyCommitPoint {
+  dateKey: string;
+  commits: number;
+}
+
+export interface GitHubOverviewData {
+  configured: boolean;
+  authenticatedMode: "token" | "public" | "none";
+  user: GitHubUserSummary | null;
+  repos: GitHubRepoSummary[];
+  recentCommits: GitHubCommitItem[];
+  dailyCommits: GitHubDailyCommitPoint[];
+  languageBreakdown: Array<{ language: string; count: number }>;
+  error: string | null;
 }
 
 export interface VercelTeam {

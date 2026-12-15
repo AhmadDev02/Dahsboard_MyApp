@@ -121,7 +121,7 @@ function LoginModalContent() {
                 id="login-dialog-title"
                 className="text-lg font-semibold leading-tight"
               >
-                Sign in to Vercel Control Center
+                Sign in to My AhDev App Dashboard
               </h2>
               <p className="mt-0.5 text-xs text-[var(--muted)]">
                 Credentials stay on the server in an encrypted HttpOnly session.

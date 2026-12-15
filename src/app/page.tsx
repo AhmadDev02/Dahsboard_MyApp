@@ -28,6 +28,7 @@ import {
 import type {
   BillingUsageSummary,
   DeploymentSummary,
+  GitHubOverviewData,
   ProjectSummary,
   StorageOverviewResponse,
   VercelTeam,
@@ -44,6 +45,7 @@ interface OverviewApiPayload {
   deployments: DeploymentSummary[];
   billing: BillingUsageSummary;
   storage: StorageOverviewResponse;
+  github?: GitHubOverviewData;
   partialErrors: string[];
   syncedAt: string;
 }
@@ -107,11 +109,11 @@ export default function OverviewPage() {
       updateTeams(typed.teams);
       setConnectionHealth({
         state: "connected",
-        message: "Connected to Vercel REST API.",
+        message: "Connected to Vercel and GitHub APIs.",
         checkedAt: typed.syncedAt,
       });
     } catch {
-      setError("Network error while fetching Vercel overview.");
+      setError("Network error while fetching dashboard overview.");
       setConnectionHealth({
         state: "error",
         message: "Network error reaching server.",
@@ -147,6 +149,18 @@ export default function OverviewPage() {
     );
   }, [data?.projects, globalSearch]);
 
+  const filteredRepos = useMemo(() => {
+    const list = data?.github?.repos ?? [];
+    const q = globalSearch.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        (r.language ?? "").toLowerCase().includes(q) ||
+        (r.description ?? "").toLowerCase().includes(q)
+    );
+  }, [data?.github?.repos, globalSearch]);
+
   const metrics = useMemo(() => {
     const projects = data?.projects ?? [];
     const deployments = data?.deployments ?? [];
@@ -171,6 +185,11 @@ export default function OverviewPage() {
       (d) => d.category === "failed"
     ).length;
 
+    const githubCommitsTotal = (data?.github?.dailyCommits ?? []).reduce(
+      (acc, d) => acc + d.commits,
+      0
+    );
+
     return {
       totalProjects: projects.length,
       readyProjects,
@@ -180,6 +199,8 @@ export default function OverviewPage() {
       totalDeployments: deployments.length,
       readyDeployments,
       failedDeployments,
+      githubReposCount: data?.github?.repos.length ?? 0,
+      githubCommitsTotal,
     };
   }, [data]);
 
@@ -188,7 +209,7 @@ export default function OverviewPage() {
   }
 
   if (!session.authenticated) {
-    return <SignInRequiredPanel sectionTitle="your Vercel Overview" />;
+    return <SignInRequiredPanel sectionTitle="My AhDev App Dashboard" />;
   }
 
   const accountLabel =
@@ -197,16 +218,20 @@ export default function OverviewPage() {
     session.user?.username ||
     "";
 
+  const github = data?.github;
+
   return (
     <div className="space-y-5">
-      {/* Page Greeting & Scope Controls */}
+      {/* Main Hero Heading */}
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-[var(--foreground)] sm:text-[28px]">
-            {accountLabel ? `Welcome back, ${accountLabel}` : "Welcome back"}
+          <h1 className="text-[24px] font-semibold tracking-tight text-[var(--foreground)] sm:text-[30px]">
+            My AhDev App Dashboard
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Monitor your active apps, deployments, and storage in one place.
+            {accountLabel ? `Welcome back, ${accountLabel}. ` : ""}
+            Monitor active Vercel apps, deployments, Blob storage, and GitHub
+            coding progress.
           </p>
         </div>
 
@@ -263,41 +288,29 @@ export default function OverviewPage() {
         <ErrorStateCard message={error} onRetry={loadOverview} />
       ) : data ? (
         <>
-          {/* KPI Row */}
+          {/* KPI Row: Hero Emerald Card + 3 Clean White Cards (Ref Image 1) */}
           <section
             aria-label="Key metrics"
             className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4"
           >
-            <article className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
-              <p className="text-xs font-medium text-[var(--muted)]">
-                Total Projects
+            <article className="rounded-[20px] bg-[var(--primary-fill)] p-5 text-white shadow-sm">
+              <p className="text-xs font-medium text-white/85">
+                Active Vercel Apps
               </p>
-              <p className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
-                {metrics.totalProjects}
-              </p>
-              <p className="mt-2.5 text-xs text-[var(--muted)]">
-                Projects accessible in{" "}
-                {selectedTeamId === "personal" ? "personal scope" : "team scope"}
-              </p>
-            </article>
-
-            <article className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
-              <p className="text-xs font-medium text-[var(--muted)]">
-                Production Ready
-              </p>
-              <p className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
+              <p className="mt-2.5 text-[30px] font-semibold leading-none tracking-tight text-white tabular-nums">
                 {metrics.readyProjects}
               </p>
-              <p className="mt-2.5 text-xs text-[var(--muted)]">
-                Active apps with Ready latest deployment
+              <p className="mt-2.5 text-xs text-white/85">
+                {metrics.readyProjects} Ready of {metrics.totalProjects} total
+                projects
               </p>
             </article>
 
-            <article className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
+            <article className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
               <p className="text-xs font-medium text-[var(--muted)]">
                 Recent Deployments ({timeRange}d)
               </p>
-              <p className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
+              <p className="mt-2.5 text-[30px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
                 {metrics.totalDeployments}
               </p>
               <p className="mt-2.5 text-xs text-[var(--muted)]">
@@ -306,11 +319,27 @@ export default function OverviewPage() {
               </p>
             </article>
 
-            <article className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
+            <article className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
+              <p className="text-xs font-medium text-[var(--muted)]">
+                GitHub Coding Progress ({timeRange}d)
+              </p>
+              <p className="mt-2.5 text-[30px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
+                {github?.configured ? metrics.githubCommitsTotal : "Not linked"}
+              </p>
+              <p className="mt-2.5 text-xs text-[var(--muted)]">
+                {github?.configured
+                  ? `${metrics.githubReposCount} repositories · @${
+                      github.user?.login ?? session.githubUsername ?? "github"
+                    }`
+                  : "Connect GitHub in the GitHub tab"}
+              </p>
+            </article>
+
+            <article className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
               <p className="text-xs font-medium text-[var(--muted)]">
                 Blob Storage Used
               </p>
-              <p className="mt-2 text-[26px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
+              <p className="mt-2.5 text-[28px] font-semibold leading-none tracking-tight text-[var(--foreground)] tabular-nums">
                 {!data.storage.configured
                   ? "Not configured"
                   : data.storage.totalBytes === null
@@ -321,48 +350,122 @@ export default function OverviewPage() {
                 {!data.storage.configured
                   ? "Connect a Blob Store in Storage"
                   : data.storage.totalFiles !== null
-                    ? `${data.storage.totalStores} store, ${data.storage.totalFiles} blobs scanned`
-                    : `${data.storage.totalStores} store connected; run scan in Storage`}
+                    ? `${data.storage.totalStores} store, ${data.storage.totalFiles} blobs`
+                    : `${data.storage.totalStores} store connected`}
               </p>
             </article>
           </section>
 
-          {/* Main Grid with Responsive Mobile Order */}
+          {/* Main Grid matching Reference Image 1 */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Deployment Activity Chart: Mobile 5th, Desktop Top-Left (2/3) */}
+            {/* Animated Trend Chart: Mobile 5th, Desktop Top-Left (2/3) */}
             <div className="order-5 lg:order-1 lg:col-span-8">
               <DeploymentActivityChart
                 deployments={data.deployments}
+                githubDailyCommits={github?.dailyCommits ?? []}
                 days={timeRange}
                 onChangeDays={setTimeRange}
               />
             </div>
 
-            {/* Project Health: Mobile 1st, Desktop Top-Right (1/3) */}
-            <section
-              aria-labelledby="project-health-title"
-              className="order-1 flex flex-col justify-between rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-2 lg:col-span-4"
-            >
-              <div>
+            {/* Right Stack: Active GitHub Repos + Project Health */}
+            <div className="order-1 flex flex-col gap-4 lg:order-2 lg:col-span-4">
+              <section
+                aria-labelledby="active-repos-title"
+                className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2
+                      id="active-repos-title"
+                      className="text-base font-semibold text-[var(--foreground)]"
+                    >
+                      GitHub Active Projects
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                      Recently pushed repositories
+                    </p>
+                  </div>
+                  <Link
+                    href="/github"
+                    className="text-xs font-medium text-[var(--primary-soft-text)] hover:underline"
+                  >
+                    View Git logs
+                  </Link>
+                </div>
+
+                {!github?.configured ? (
+                  <div className="mt-4 rounded-[12px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                    <p className="text-xs font-medium text-[var(--foreground)]">
+                      GitHub is not connected yet
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--muted)]">
+                      Link your GitHub username or token to see repo progress and
+                      commit logs.
+                    </p>
+                    <Link
+                      href="/github"
+                      className="mt-3 inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--primary-fill)] px-3.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+                    >
+                      Connect GitHub
+                    </Link>
+                  </div>
+                ) : filteredRepos.length === 0 ? (
+                  <p className="mt-4 text-xs text-[var(--muted)]">
+                    No repositories returned for this account.
+                  </p>
+                ) : (
+                  <ul className="mt-4 space-y-2.5">
+                    {filteredRepos.slice(0, 4).map((repo) => (
+                      <li key={repo.id}>
+                        <Link
+                          href={`/github?repo=${encodeURIComponent(repo.fullName)}`}
+                          className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)]/65 px-3.5 py-2.5 transition-colors hover:border-[var(--primary)]/50 hover:bg-[var(--surface-muted)]"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-xs font-semibold text-[var(--primary-soft-text)]">
+                              {repo.name.slice(0, 2).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-[var(--foreground)]">
+                                {repo.name}
+                              </p>
+                              <p className="truncate text-[11px] text-[var(--muted)]">
+                                {repo.language ?? "Code"} ·{" "}
+                                {repo.private ? "Private" : "Public"}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 text-[11px] font-medium text-[var(--primary-soft-text)]">
+                            {formatRelativeTime(repo.pushedAt)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section
+                aria-labelledby="project-health-title"
+                className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <h2
                     id="project-health-title"
                     className="text-base font-semibold text-[var(--foreground)]"
                   >
-                    Project Health
+                    Vercel Health
                   </h2>
                   <Link
                     href="/projects"
                     className="text-xs font-medium text-[var(--primary-soft-text)] hover:underline"
                   >
-                    View all projects
+                    All projects
                   </Link>
                 </div>
-                <p className="mt-0.5 text-xs text-[var(--muted)]">
-                  Latest production status per project
-                </p>
 
-                <ul className="mt-4 space-y-3">
+                <ul className="mt-3 space-y-2.5">
                   {[
                     {
                       label: "Ready",
@@ -382,19 +485,13 @@ export default function OverviewPage() {
                       barColor: "bg-[var(--danger)]",
                       badgeBg: "bg-[var(--danger-bg)] text-[var(--danger-text)]",
                     },
-                    {
-                      label: "Unknown / No deploys",
-                      count: metrics.unknownProjects,
-                      barColor: "bg-[var(--muted)]",
-                      badgeBg: "bg-[var(--surface-muted)] text-[var(--muted)]",
-                    },
                   ].map((row) => {
                     const pct =
                       metrics.totalProjects > 0
                         ? Math.round((row.count / metrics.totalProjects) * 100)
                         : 0;
                     return (
-                      <li key={row.label} className="space-y-1.5">
+                      <li key={row.label} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-medium text-[var(--foreground)]">
                             {row.label}
@@ -405,7 +502,7 @@ export default function OverviewPage() {
                             {row.count}
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                           <div
                             className={`h-full rounded-full ${row.barColor}`}
                             style={{ width: `${pct}%` }}
@@ -415,25 +512,13 @@ export default function OverviewPage() {
                     );
                   })}
                 </ul>
-              </div>
-
-              <div className="mt-5 rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
-                Active production apps:{" "}
-                <strong className="font-semibold text-[var(--foreground)] tabular-nums">
-                  {metrics.readyProjects}
-                </strong>{" "}
-                out of{" "}
-                <strong className="font-semibold text-[var(--foreground)] tabular-nums">
-                  {metrics.totalProjects}
-                </strong>
-                .
-              </div>
-            </section>
+              </section>
+            </div>
 
             {/* Projects Overview: Mobile 3rd, Desktop Mid-Left (2/3) */}
             <section
               aria-labelledby="projects-overview-title"
-              className="order-3 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-3 lg:col-span-8"
+              className="order-3 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-3 lg:col-span-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -441,7 +526,7 @@ export default function OverviewPage() {
                     id="projects-overview-title"
                     className="text-base font-semibold text-[var(--foreground)]"
                   >
-                    Projects Overview
+                    Vercel Projects Overview
                   </h2>
                   <p className="mt-0.5 text-xs text-[var(--muted)]">
                     Active production domains and latest deployment state
@@ -544,19 +629,71 @@ export default function OverviewPage() {
               )}
             </section>
 
-            {/* Storage & Account Usage Summary: Mobile 4th, Desktop Mid-Right (1/3) */}
+            {/* Recent Git Commit Logs + Storage Summary: Mobile 4th, Desktop Mid-Right (1/3) */}
             <section
-              aria-labelledby="storage-summary-title"
+              aria-labelledby="git-logs-summary-title"
               className="order-4 flex flex-col gap-4 lg:order-4 lg:col-span-4"
             >
-              <div className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
+              <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h2
+                    id="git-logs-summary-title"
+                    className="text-base font-semibold text-[var(--foreground)]"
+                  >
+                    Recent Git Commits
+                  </h2>
+                  <Link
+                    href="/github"
+                    className="text-xs font-medium text-[var(--primary-soft-text)] hover:underline"
+                  >
+                    Full log
+                  </Link>
+                </div>
+
+                {!github?.configured || github.recentCommits.length === 0 ? (
+                  <p className="mt-3 text-xs text-[var(--muted)]">
+                    {github?.configured
+                      ? "No recent commits found in top repositories."
+                      : "Connect GitHub to stream commit logs here."}
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-2.5 text-xs">
+                    {github.recentCommits.slice(0, 5).map((commit) => (
+                      <li
+                        key={commit.sha}
+                        className="border-b border-[var(--border)] pb-2.5 last:border-b-0 last:pb-0"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-semibold text-[var(--foreground)]">
+                            {commit.repoFullName.split("/")[1] ??
+                              commit.repoFullName}
+                          </span>
+                          <a
+                            href={commit.htmlUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-mono-code shrink-0 rounded bg-[var(--primary-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--primary-soft-text)] hover:underline"
+                          >
+                            {commit.shortSha}
+                          </a>
+                        </div>
+                        <p className="mt-1 truncate text-[var(--muted)]">
+                          {commit.message}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                          {commit.authorName} · {formatRelativeTime(commit.date)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h2
-                      id="storage-summary-title"
-                      className="text-base font-semibold text-[var(--foreground)]"
-                    >
-                      Storage Summary
+                    <h2 className="text-base font-semibold text-[var(--foreground)]">
+                      Blob Storage
                     </h2>
                     <p className="mt-0.5 text-xs text-[var(--muted)]">
                       Vercel Blob inventory (not billing GB-month)
@@ -571,124 +708,40 @@ export default function OverviewPage() {
                 </div>
 
                 {!data.storage.configured ? (
-                  <div className="mt-4 rounded-[12px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)] p-4">
-                    <p className="text-sm font-medium text-[var(--foreground)]">
+                  <div className="mt-3 rounded-[12px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)] p-3.5 text-xs">
+                    <p className="font-medium text-[var(--foreground)]">
                       No Blob Store connected yet
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--muted)]">
-                      Add a Blob Read/Write token in Storage or server env to
-                      calculate inventory size.
                     </p>
                     <Link
                       href="/storage"
-                      className="mt-3 inline-flex min-h-[40px] items-center rounded-[10px] bg-[var(--primary-fill)] px-3.5 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
+                      className="mt-2.5 inline-flex min-h-[38px] items-center rounded-[10px] bg-[var(--primary-fill)] px-3 text-xs font-medium text-white hover:bg-[var(--primary-hover)]"
                     >
                       Configure Blob Store
                     </Link>
                   </div>
                 ) : (
-                  <dl className="mt-4 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                      <dt className="text-[var(--muted)]">
-                        Current Blob inventory
-                      </dt>
+                  <dl className="mt-3 space-y-2 text-xs">
+                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
+                      <dt className="text-[var(--muted)]">Inventory size</dt>
                       <dd className="font-semibold text-[var(--foreground)] tabular-nums">
                         {data.storage.totalBytes !== null
                           ? formatBytes(data.storage.totalBytes)
-                          : "Not scanned yet"}
+                          : "Not scanned"}
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-1.5">
                       <dt className="text-[var(--muted)]">Connected stores</dt>
                       <dd className="font-semibold text-[var(--foreground)] tabular-nums">
                         {data.storage.totalStores}
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                    <div className="flex items-center justify-between">
                       <dt className="text-[var(--muted)]">Blobs scanned</dt>
                       <dd className="font-semibold text-[var(--foreground)] tabular-nums">
                         {data.storage.totalFiles ?? "Pending scan"}
                       </dd>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <dt className="text-[var(--muted)]">Largest store</dt>
-                      <dd className="truncate font-semibold text-[var(--foreground)]">
-                        {data.storage.largestStore
-                          ? `${data.storage.largestStore.name} (${formatBytes(
-                              data.storage.largestStore.totalBytes
-                            )})`
-                          : "Pending scan"}
-                      </dd>
-                    </div>
-                    {data.storage.lastScannedAt ? (
-                      <p className="pt-1 text-[11px] text-[var(--muted)]">
-                        Last scanned{" "}
-                        {formatRelativeTime(data.storage.lastScannedAt)}
-                      </p>
-                    ) : null}
                   </dl>
-                )}
-              </div>
-
-              <div className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-[var(--foreground)]">
-                    Usage &amp; Billing API
-                  </h2>
-                  <a
-                    href="https://vercel.com/dashboard/usage"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--primary-soft-text)] hover:underline"
-                  >
-                    <span>Vercel Usage</span>
-                    <ExternalLinkIcon className="h-3 w-3" />
-                  </a>
-                </div>
-
-                {data.billing.available ? (
-                  <div className="mt-3 space-y-2 text-xs">
-                    <p className="text-lg font-semibold text-[var(--foreground)] tabular-nums">
-                      {data.billing.currency ?? "USD"}{" "}
-                      {data.billing.totalCostUsd?.toFixed(2) ?? "0.00"}
-                    </p>
-                    <p className="text-[var(--muted)]">
-                      Month-to-date FOCUS charges via{" "}
-                      <code className="font-mono-code">/v1/billing/charges</code>
-                    </p>
-                    {data.billing.serviceBreakdown.length > 0 ? (
-                      <ul className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
-                        {data.billing.serviceBreakdown
-                          .slice(0, 4)
-                          .map((svc) => (
-                            <li
-                              key={svc.serviceName}
-                              className="flex items-center justify-between gap-2"
-                            >
-                              <span className="truncate text-[var(--muted)]">
-                                {svc.serviceName}
-                              </span>
-                              <span className="font-medium text-[var(--foreground)] tabular-nums">
-                                ${svc.costUsd.toFixed(2)}
-                              </span>
-                            </li>
-                          ))}
-                      </ul>
-                    ) : (
-                      <p className="text-[var(--muted)]">
-                        No billed charges recorded in this period.
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="mt-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
-                    <p className="font-medium text-[var(--foreground)]">
-                      Unavailable through public API for this scope
-                    </p>
-                    <p className="mt-1 leading-relaxed">
-                      {data.billing.reason}
-                    </p>
-                  </div>
                 )}
               </div>
             </section>
@@ -696,7 +749,7 @@ export default function OverviewPage() {
             {/* Recent Deployments: Mobile 2nd, Desktop Bottom Full Width */}
             <section
               aria-labelledby="recent-deployments-title"
-              className="order-2 rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-5 lg:col-span-12"
+              className="order-2 rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-5 lg:col-span-12"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -704,7 +757,7 @@ export default function OverviewPage() {
                     id="recent-deployments-title"
                     className="text-base font-semibold text-[var(--foreground)]"
                   >
-                    Recent Deployments
+                    Recent Vercel Deployments
                   </h2>
                   <p className="mt-0.5 text-xs text-[var(--muted)]">
                     Latest builds across all projects in this scope
@@ -727,7 +780,6 @@ export default function OverviewPage() {
                 </div>
               ) : (
                 <>
-                  {/* Desktop Table */}
                   <div className="mt-4 hidden overflow-x-auto md:block">
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
@@ -805,7 +857,6 @@ export default function OverviewPage() {
                     </table>
                   </div>
 
-                  {/* Mobile Card List */}
                   <div className="mt-4 space-y-3 md:hidden">
                     {data.deployments.slice(0, 8).map((dep) => (
                       <article

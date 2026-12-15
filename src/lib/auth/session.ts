@@ -19,6 +19,8 @@ export interface EncryptedSessionPayload {
   customToken?: string;
   defaultTeamId: string | null;
   customBlobStores?: StoredBlobStore[];
+  customGitHubToken?: string;
+  customGitHubUsername?: string;
   issuedAt: number;
 }
 
@@ -179,6 +181,8 @@ export async function resolveServerCredentials(): Promise<{
   vercelToken: string | null;
   defaultTeamId: string | null;
   blobStores: Array<StoredBlobStore & { source: "env" | "session" }>;
+  githubToken: string | null;
+  githubUsername: string | null;
 }> {
   const session = await readSessionFromCookies();
   if (!session) {
@@ -187,6 +191,8 @@ export async function resolveServerCredentials(): Promise<{
       vercelToken: null,
       defaultTeamId: null,
       blobStores: [],
+      githubToken: null,
+      githubUsername: null,
     };
   }
 
@@ -214,12 +220,23 @@ export async function resolveServerCredentials(): Promise<{
     }
   }
 
+  const githubToken =
+    session.customGitHubToken?.trim() ||
+    process.env.GITHUB_TOKEN?.trim() ||
+    null;
+  const githubUsername =
+    session.customGitHubUsername?.trim() ||
+    process.env.GITHUB_USERNAME?.trim() ||
+    null;
+
   return {
     session,
     vercelToken,
     defaultTeamId:
       session.defaultTeamId ?? process.env.VERCEL_TEAM_ID?.trim() ?? null,
     blobStores: merged,
+    githubToken,
+    githubUsername,
   };
 }
 
@@ -230,6 +247,9 @@ export async function getPublicAuthSession(): Promise<AuthSession> {
     process.env.DASHBOARD_LOGIN_PASSWORD?.trim()
   );
 
+  const envGithubToken = Boolean(process.env.GITHUB_TOKEN?.trim());
+  const envGithubUsername = process.env.GITHUB_USERNAME?.trim() || null;
+
   if (!session) {
     return {
       authenticated: false,
@@ -239,11 +259,19 @@ export async function getPublicAuthSession(): Promise<AuthSession> {
       hasServerToken,
       hasPasswordProtection,
       blobStoresCount: getEnvConfiguredBlobStores().length,
+      githubConfigured: envGithubToken || Boolean(envGithubUsername),
+      githubUsername: envGithubUsername,
     };
   }
 
   const envCount = getEnvConfiguredBlobStores().length;
   const sessionCount = session.customBlobStores?.length ?? 0;
+  const effectiveGithubUsername =
+    session.customGitHubUsername?.trim() || envGithubUsername;
+  const githubConfigured =
+    Boolean(session.customGitHubToken?.trim()) ||
+    envGithubToken ||
+    Boolean(effectiveGithubUsername);
 
   return {
     authenticated: true,
@@ -254,5 +282,7 @@ export async function getPublicAuthSession(): Promise<AuthSession> {
     hasServerToken,
     hasPasswordProtection,
     blobStoresCount: envCount + sessionCount,
+    githubConfigured,
+    githubUsername: effectiveGithubUsername,
   };
 }

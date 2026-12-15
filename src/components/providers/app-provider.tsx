@@ -44,6 +44,8 @@ const DEFAULT_SESSION: AuthSession = {
   hasServerToken: false,
   hasPasswordProtection: false,
   blobStoresCount: 0,
+  githubConfigured: false,
+  githubUsername: null,
 };
 
 const DEFAULT_CONNECTION: ConnectionHealth = {

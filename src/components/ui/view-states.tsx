@@ -8,12 +8,12 @@ interface SignInRequiredPanelProps {
 }
 
 const API_ENDPOINTS_PREVIEW = [
-  { method: "GET", path: "/v2/user", purpose: "Verify account identity & avatar" },
-  { method: "GET", path: "/v2/teams", purpose: "List accessible team workspaces" },
-  { method: "GET", path: "/v9/projects", purpose: "Fetch active projects & domains" },
-  { method: "GET", path: "/v6/deployments", purpose: "Track build status & activity" },
-  { method: "GET", path: "/v1/billing/charges", purpose: "Team billing usage (when permitted)" },
-  { method: "SDK", path: "@vercel/blob", purpose: "Scan connected Blob inventory" },
+  { method: "GET", path: "/v2/user", purpose: "Verify Vercel account & avatar" },
+  { method: "GET", path: "/v9/projects", purpose: "Fetch active Vercel projects" },
+  { method: "GET", path: "/v6/deployments", purpose: "Track build status & trend" },
+  { method: "GET", path: "/v1/storage/stores", purpose: "Detect Vercel Blob stores" },
+  { method: "GET", path: "github /user/repos", purpose: "Active GitHub repositories" },
+  { method: "GET", path: "github /commits", purpose: "Git logs & coding progress" },
 ];
 
 export function SignInRequiredPanel({
@@ -40,10 +40,11 @@ export function SignInRequiredPanel({
             Sign in to load {sectionTitle}
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-            Vercel Control Center does not fetch account data or render
+            My AhDev App Dashboard does not fetch account data or render
             placeholder figures until you sign in. Click the profile Sign In
             button in the top-right header, or sign in below, to start querying
-            your Vercel REST API data through server-only route handlers.
+            your Vercel and GitHub REST API data through server-only route
+            handlers.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -68,7 +69,7 @@ export function SignInRequiredPanel({
 
         <div className="w-full rounded-[16px] border border-[var(--border)] bg-[var(--surface-muted)] p-4 sm:p-5 lg:col-span-5">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-            Vercel API Endpoints Queried After Login
+            Vercel &amp; GitHub APIs Queried After Login
           </h2>
           <ul className="mt-3 space-y-2">
             {API_ENDPOINTS_PREVIEW.map((ep) => (

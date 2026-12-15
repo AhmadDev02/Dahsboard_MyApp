@@ -11,23 +11,34 @@ export function BrandMark({ className = "h-8 w-8", ...props }: IconProps) {
       className={className}
       {...props}
     >
-      <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="8"
-        fill="var(--primary)"
-      />
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="#FFFFFF" />
       <path
-        d="M16 7.5L24.5 22.5H7.5L16 7.5Z"
-        stroke="#FFFFFF"
-        strokeWidth="2"
+        d="M16 7.5L24 22.5H8L16 7.5Z"
+        stroke="#2E7D63"
+        strokeWidth="2.1"
         strokeLinejoin="round"
       />
+      <path d="M16 14L19.3 20H12.7L16 14Z" fill="#2E7D63" />
+    </svg>
+  );
+}
+
+export function NavGitHubIcon({ className = "h-4 w-4", ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      <circle cx="6" cy="5" r="2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="6" cy="15" r="2" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="14.5" cy="7.5" r="2" stroke="currentColor" strokeWidth="1.6" />
       <path
-        d="M16 14L19.5 20H12.5L16 14Z"
-        fill="#FFFFFF"
+        d="M6 7V13M14.5 9.5C14.5 12 10.5 12.2 6 12.2"
+        stroke="currentColor"
+        strokeWidth="1.6"
       />
     </svg>
   );

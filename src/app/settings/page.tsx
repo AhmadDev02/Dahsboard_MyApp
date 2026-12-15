@@ -44,6 +44,25 @@ const VERCEL_REST_ENDPOINTS = [
   },
 ];
 
+const GITHUB_REST_ENDPOINTS = [
+  {
+    endpoint: "GET /user or /users/{username}",
+    purpose: "Verify GitHub profile, repo counters, and avatar",
+  },
+  {
+    endpoint: "GET /user/repos or /users/{username}/repos",
+    purpose: "List active repositories, languages, branches, and push times",
+  },
+  {
+    endpoint: "GET /repos/{owner}/{repo}/commits",
+    purpose: "Inspect per-project git commit logs and SHAs",
+  },
+  {
+    endpoint: "GET /users/{username}/events",
+    purpose: "Track daily push activity for coding progress trends",
+  },
+];
+
 export default function SettingsPage() {
   const {
     theme,
@@ -192,7 +211,7 @@ export default function SettingsPage() {
                   Theme Mode
                 </p>
                 <p className="text-xs text-[var(--muted)]">
-                  Current: {theme === "dark" ? "Dark navy" : "Light white & cobalt"}
+                  Current: {theme === "dark" ? "Dark slate & emerald" : "Light white & emerald"}
                 </p>
               </div>
               <button
@@ -265,13 +284,34 @@ export default function SettingsPage() {
 
           <div className="mt-5 rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-xs">
             <h3 className="font-semibold text-[var(--foreground)]">
-              Recommended Vercel Environment Variables (Server Only)
+              GitHub REST API Endpoints (apiVersion: 2026-03-10)
+            </h3>
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              {GITHUB_REST_ENDPOINTS.map((item) => (
+                <div
+                  key={item.endpoint}
+                  className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3"
+                >
+                  <p className="font-mono-code font-semibold text-[var(--primary-soft-text)]">
+                    {item.endpoint}
+                  </p>
+                  <p className="mt-1 text-[var(--muted)]">{item.purpose}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-4 text-xs">
+            <h3 className="font-semibold text-[var(--foreground)]">
+              Recommended Server Environment Variables
             </h3>
             <ul className="mt-2 grid grid-cols-1 gap-1.5 font-mono-code text-[11px] text-[var(--muted)] sm:grid-cols-2">
-              <li>VERCEL_ACCESS_TOKEN = Personal/Team token</li>
+              <li>VERCEL_ACCESS_TOKEN = Vercel Personal/Team token</li>
               <li>DASHBOARD_LOGIN_PASSWORD = Protects Profile login</li>
               <li>SESSION_SECRET = 32+ char hex secret (AES-256-GCM)</li>
               <li>BLOB_READ_WRITE_TOKEN = Optional Vercel Blob store token</li>
+              <li>GITHUB_USERNAME = Optional GitHub handle (public repos)</li>
+              <li>GITHUB_TOKEN = Optional GitHub PAT (private repos + 5k/hr)</li>
             </ul>
           </div>
         </section>

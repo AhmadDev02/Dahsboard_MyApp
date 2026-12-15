@@ -2,17 +2,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f3f6fb;
+  --background: #f4f7f5;
   --surface: #ffffff;
-  --surface-muted: #f7f9fc;
+  --surface-muted: #f6f9f7;
   --foreground: #111827;
-  --muted: #667085;
-  --border: #e5eaf2;
-  --primary: #2563eb;
-  --primary-fill: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-soft: #eaf1ff;
-  --primary-soft-text: #1d4ed8;
+  --muted: #59656c;
+  --border: #e3eae6;
+  --primary: #2e7d63;
+  --primary-fill: #2e7d63;
+  --primary-hover: #256952;
+  --primary-soft: #e7f3ee;
+  --primary-soft-text: #1f5e49;
+  --sidebar-bg: #2e7d63;
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: rgba(255, 255, 255, 0.78);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.18);
+  --sidebar-border: rgba(255, 255, 255, 0.16);
   --success: #16a36a;
   --success-bg: #ecfdf5;
   --success-text: #117a4f;
@@ -22,22 +27,27 @@
   --danger: #e5484d;
   --danger-bg: #fef2f2;
   --danger-text: #c92a32;
-  --info: #3984d6;
+  --info: #2e7d63;
   --panel-shadow: 0 6px 24px rgba(16, 24, 40, 0.045);
 }
 
 html.dark {
-  --background: #090d16;
-  --surface: #111827;
-  --surface-muted: #172033;
-  --foreground: #f3f6fc;
-  --muted: #9aa7bc;
-  --border: #263247;
-  --primary: #5b8cff;
-  --primary-fill: #2d66f0;
-  --primary-hover: #2563eb;
-  --primary-soft: #172b50;
-  --primary-soft-text: #93b4ff;
+  --background: #0b1117;
+  --surface: #121b22;
+  --surface-muted: #18242c;
+  --foreground: #f1f5f3;
+  --muted: #9aa8a3;
+  --border: #24323b;
+  --primary: #4bb892;
+  --primary-fill: #1f634d;
+  --primary-hover: #287a5f;
+  --primary-soft: #143228;
+  --primary-soft-text: #8ee0c1;
+  --sidebar-bg: #10241e;
+  --sidebar-fg: #ffffff;
+  --sidebar-muted: rgba(255, 255, 255, 0.72);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.14);
+  --sidebar-border: rgba(255, 255, 255, 0.14);
   --success: #35c58a;
   --success-bg: #0f291e;
   --success-text: #4ade80;
@@ -47,7 +57,7 @@ html.dark {
   --danger: #ff6b72;
   --danger-bg: #2f1418;
   --danger-text: #ff8a90;
-  --info: #5b8cff;
+  --info: #4bb892;
   --panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 

@@ -12,6 +12,7 @@ import {
   MenuIcon,
   MoonIcon,
   NavDeploymentsIcon,
+  NavGitHubIcon,
   NavOverviewIcon,
   NavProjectsIcon,
   NavSettingsIcon,
@@ -39,6 +40,7 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/", label: "Overview", icon: NavOverviewIcon },
       { href: "/projects", label: "Projects", icon: NavProjectsIcon },
       { href: "/deployments", label: "Deployments", icon: NavDeploymentsIcon },
+      { href: "/github", label: "GitHub", icon: NavGitHubIcon },
     ],
   },
   {
@@ -53,8 +55,8 @@ const NAV_GROUPS: NavGroup[] = [
 const MOBILE_BOTTOM_ITEMS = [
   { href: "/", label: "Overview", icon: NavOverviewIcon },
   { href: "/projects", label: "Projects", icon: NavProjectsIcon },
+  { href: "/github", label: "GitHub", icon: NavGitHubIcon },
   { href: "/deployments", label: "Deploys", icon: NavDeploymentsIcon },
-  { href: "/storage", label: "Storage", icon: NavStorageIcon },
 ];
 
 function getPageTitle(pathname: string): string {
@@ -62,9 +64,10 @@ function getPageTitle(pathname: string): string {
   if (pathname === "/projects") return "Projects";
   if (pathname.startsWith("/projects/")) return "Project Detail";
   if (pathname === "/deployments") return "Deployments";
+  if (pathname === "/github") return "GitHub & Git Progress";
   if (pathname === "/storage") return "Storage";
   if (pathname === "/settings") return "Settings";
-  return "Control Center";
+  return "My AhDev App Dashboard";
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -152,30 +155,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <div className="flex min-h-screen w-full bg-[var(--surface)]">
-          {/* Desktop / Tablet Sidebar */}
+      <div className="flex min-h-screen w-full bg-[var(--background)]">
+          {/* Desktop / Tablet Sidebar: Reference Image 1 Emerald Navigation */}
           <aside
             aria-label="Primary navigation"
             className={cn(
-              "hidden border-r border-[var(--border)] bg-[var(--surface)] transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:overflow-y-auto",
+              "hidden border-r border-[var(--sidebar-border)] bg-[var(--sidebar-bg)] text-[var(--sidebar-fg)] transition-[width] duration-200 md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:overflow-y-auto",
               collapsed ? "w-[74px]" : "w-[248px]"
             )}
           >
             <div
               className={cn(
-                "flex h-16 items-center border-b border-[var(--border)] px-4",
+                "flex h-16 items-center border-b border-[var(--sidebar-border)] px-4",
                 collapsed ? "justify-center" : "justify-between"
               )}
             >
               <Link
                 href="/"
                 className="flex items-center gap-2.5 overflow-hidden rounded-[10px]"
-                aria-label="Vercel Control Center Home"
+                aria-label="My AhDev App Dashboard Home"
               >
                 <BrandMark className="h-8 w-8 shrink-0" />
                 {!collapsed ? (
-                  <span className="truncate text-sm font-semibold tracking-tight text-[var(--foreground)]">
-                    Vercel Control
+                  <span className="truncate text-sm font-semibold tracking-tight text-white">
+                    My AhDev App
                   </span>
                 ) : null}
               </Link>
@@ -185,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   onClick={() => setCollapsed(true)}
                   aria-expanded={!collapsed}
                   aria-label="Collapse sidebar"
-                  className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--sidebar-muted)] transition-colors hover:bg-white/15 hover:text-white"
                 >
                   <CollapseIcon className="h-4 w-4" />
                 </button>
@@ -193,13 +196,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
 
             {collapsed ? (
-              <div className="flex justify-center border-b border-[var(--border)] py-2">
+              <div className="flex justify-center border-b border-[var(--sidebar-border)] py-2">
                 <button
                   type="button"
                   onClick={() => setCollapsed(false)}
                   aria-expanded={!collapsed}
                   aria-label="Expand sidebar"
-                  className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--sidebar-muted)] transition-colors hover:bg-white/15 hover:text-white"
                 >
                   <CollapseIcon className="h-4 w-4" />
                 </button>
@@ -210,7 +213,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {NAV_GROUPS.map((group) => (
                 <div key={group.label}>
                   {!collapsed ? (
-                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)]">
+                    <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/70">
                       {group.label}
                     </p>
                   ) : null}
@@ -229,14 +232,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                               "relative flex min-h-[44px] items-center gap-3 rounded-[10px] px-3 text-sm transition-colors",
                               collapsed && "justify-center px-0",
                               active
-                                ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary-soft-text)]"
-                                : "font-medium text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                                ? "bg-[var(--sidebar-active-bg)] font-semibold text-white"
+                                : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
                             )}
                           >
                             {active ? (
                               <span
                                 aria-hidden="true"
-                                className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-[var(--primary)]"
+                                className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-white"
                               />
                             ) : null}
                             <Icon className="h-4 w-4 shrink-0" />
@@ -252,10 +255,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
 
-            <div className="border-t border-[var(--border)] p-3">
+            <div className="border-t border-[var(--sidebar-border)] p-3">
               <div
                 className={cn(
-                  "rounded-[12px] border border-[var(--border)] bg-[var(--surface-muted)] p-3",
+                  "rounded-[12px] border border-[var(--sidebar-border)] bg-black/15 p-3 text-white",
                   collapsed && "flex justify-center p-2"
                 )}
                 title={connection.message}
@@ -271,15 +274,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ) : (
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[var(--muted)]">
-                        Vercel REST API
+                      <span className="text-[11px] font-medium text-white/80">
+                        Vercel &amp; GitHub
                       </span>
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium",
-                          connectionBadge.classes
-                        )}
-                      >
+                      <span className="inline-flex items-center gap-1.5 rounded-md border border-white/25 bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white">
                         <span
                           aria-hidden="true"
                           className={cn(
@@ -290,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         {connectionBadge.label}
                       </span>
                     </div>
-                    <p className="mt-1.5 truncate text-xs text-[var(--muted)]">
+                    <p className="mt-1.5 truncate text-xs text-white/80">
                       {session.authenticated
                         ? `Scope: ${
                             selectedTeamId === "personal"
@@ -325,7 +323,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-[var(--muted)]">
-                    Vercel Control Center
+                    My AhDev App Dashboard
                   </p>
                   <p className="text-sm font-semibold text-[var(--foreground)]">
                     {getPageTitle(pathname)}
@@ -438,7 +436,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 pb-24 text-xs text-[var(--muted)] sm:px-6 lg:px-8 md:pb-4">
               <div className="flex flex-col items-center justify-between gap-1.5 sm:flex-row">
-                <span>Vercel Control Center</span>
+                <span>My AhDev App Dashboard</span>
                 <span>
                   Made by{" "}
                   <span className="font-semibold text-[var(--foreground)]">
@@ -467,7 +465,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <div className="flex items-center gap-2.5">
                 <BrandMark className="h-7 w-7" />
                 <span className="text-sm font-semibold">
-                  Vercel Control Center
+                  My AhDev App Dashboard
                 </span>
               </div>
               <button

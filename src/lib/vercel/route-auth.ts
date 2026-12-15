@@ -22,6 +22,8 @@ export async function requireVercelCredentials() {
     vercelToken: creds.vercelToken,
     defaultTeamId: creds.defaultTeamId,
     blobStores: creds.blobStores,
+    githubToken: creds.githubToken,
+    githubUsername: creds.githubUsername,
   };
 }
 

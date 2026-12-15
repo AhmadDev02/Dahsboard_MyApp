@@ -1,36 +1,43 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import type { DeploymentSummary } from "@/lib/types";
+import type {
+  DeploymentSummary,
+  GitHubDailyCommitPoint,
+} from "@/lib/types";
 
 interface DeploymentActivityChartProps {
   deployments: DeploymentSummary[];
+  githubDailyCommits?: GitHubDailyCommitPoint[];
   days: 7 | 30;
   onChangeDays: (days: 7 | 30) => void;
 }
 
-interface DailyPoint {
+interface TrendPoint {
   dateKey: string;
   label: string;
+  deploys: number;
+  commits: number;
   ready: number;
   failed: number;
-  other: number;
-  total: number;
+  totalActivity: number;
 }
 
-function buildDailySeries(
+function buildTrendSeries(
   deployments: DeploymentSummary[],
+  githubDailyCommits: GitHubDailyCommitPoint[],
   days: 7 | 30
-): DailyPoint[] {
-  const buckets = new Map<string, DailyPoint>();
+): TrendPoint[] {
+  const buckets = new Map<string, TrendPoint>();
   const now = new Date();
 
   for (let i = days - 1; i >= 0; i--) {
@@ -38,17 +45,21 @@ function buildDailySeries(
     d.setHours(0, 0, 0, 0);
     d.setDate(d.getDate() - i);
     const dateKey = d.toISOString().slice(0, 10);
-    const label = new Intl.DateTimeFormat(undefined, {
-      month: "short",
-      day: "numeric",
-    }).format(d);
+    const label =
+      days === 7
+        ? new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(d)
+        : new Intl.DateTimeFormat(undefined, {
+            month: "short",
+            day: "numeric",
+          }).format(d);
     buckets.set(dateKey, {
       dateKey,
       label,
+      deploys: 0,
+      commits: 0,
       ready: 0,
       failed: 0,
-      other: 0,
-      total: 0,
+      totalActivity: 0,
     });
   }
 
@@ -57,89 +68,211 @@ function buildDailySeries(
     const key = new Date(dep.createdAt).toISOString().slice(0, 10);
     const bucket = buckets.get(key);
     if (!bucket) continue;
-    if (dep.category === "success") {
-      bucket.ready += 1;
-    } else if (dep.category === "failed") {
-      bucket.failed += 1;
-    } else {
-      bucket.other += 1;
-    }
-    bucket.total += 1;
+    bucket.deploys += 1;
+    bucket.totalActivity += 1;
+    if (dep.category === "success") bucket.ready += 1;
+    else if (dep.category === "failed") bucket.failed += 1;
+  }
+
+  for (const gc of githubDailyCommits) {
+    const bucket = buckets.get(gc.dateKey);
+    if (!bucket) continue;
+    bucket.commits += gc.commits;
+    bucket.totalActivity += gc.commits;
   }
 
   return Array.from(buckets.values());
 }
 
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: TrendPoint }>;
+}
+
+function TradeTrendTooltip({ active, payload }: CustomTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const point = payload[0].payload;
+  return (
+    <div className="panel-elevated rounded-[14px] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs">
+      <p className="mb-1.5 font-medium text-[var(--muted)]">{point.dateKey}</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <p className="text-[11px] text-[var(--muted)]">Vercel Deploys</p>
+          <p className="mt-0.5 text-sm font-semibold text-[var(--foreground)] tabular-nums">
+            {point.deploys}
+          </p>
+        </div>
+        <div>
+          <p className="text-[11px] text-[var(--muted)]">GitHub Commits</p>
+          <p className="mt-0.5 text-sm font-semibold text-[var(--primary-soft-text)] tabular-nums">
+            {point.commits}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DeploymentActivityChart({
   deployments,
+  githubDailyCommits = [],
   days,
   onChangeDays,
 }: DeploymentActivityChartProps) {
-  const series = buildDailySeries(deployments, days);
-  const totalInRange = series.reduce((acc, item) => acc + item.total, 0);
-  const totalReady = series.reduce((acc, item) => acc + item.ready, 0);
-  const totalFailed = series.reduce((acc, item) => acc + item.failed, 0);
+  const [seriesMode, setSeriesMode] = useState<"combined" | "deploys" | "commits">(
+    "combined"
+  );
+  const [replaySeed, setReplaySeed] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    const timer = setTimeout(update, 0);
+    mq.addEventListener("change", update);
+    return () => {
+      clearTimeout(timer);
+      mq.removeEventListener("change", update);
+    };
+  }, []);
+
+  const series = useMemo(
+    () => buildTrendSeries(deployments, githubDailyCommits, days),
+    [deployments, githubDailyCommits, days]
+  );
+
+  const totals = useMemo(() => {
+    const deploys = series.reduce((acc, p) => acc + p.deploys, 0);
+    const commits = series.reduce((acc, p) => acc + p.commits, 0);
+    const ready = series.reduce((acc, p) => acc + p.ready, 0);
+    const failed = series.reduce((acc, p) => acc + p.failed, 0);
+    return {
+      deploys,
+      commits,
+      ready,
+      failed,
+      total: deploys + commits,
+    };
+  }, [series]);
 
   return (
-    <section className="rounded-[18px] border border-[var(--border)] bg-[var(--surface)] p-5">
+    <section className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-[var(--foreground)]">
-            Deployments per day by outcome (Last {days} days)
+          <h2 className="text-base font-semibold text-[var(--foreground)] sm:text-lg">
+            Coding &amp; Deployment Trend (Last {days} days)
           </h2>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
-            {totalInRange} total deployments: {totalReady} ready, {totalFailed}{" "}
-            failed
+            {totals.deploys} Vercel deploys ({totals.ready} ready,{" "}
+            {totals.failed} failed) and {totals.commits} GitHub commits
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Deployment chart time range"
-          className="inline-flex rounded-[10px] border border-[var(--border)] bg-[var(--surface-muted)] p-1"
-        >
-          {([7, 30] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              onClick={() => onChangeDays(option)}
-              aria-pressed={days === option}
-              className={`min-h-[36px] rounded-[8px] px-3 text-xs font-medium transition-colors ${
-                days === option
-                  ? "bg-[var(--surface)] text-[var(--foreground)] shadow-xs"
-                  : "text-[var(--muted)] hover:text-[var(--foreground)]"
-              }`}
-            >
-              {option}d
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Chart series mode"
+            className="inline-flex rounded-[10px] border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+          >
+            {(
+              [
+                { id: "combined", label: "All" },
+                { id: "deploys", label: "Deploys" },
+                { id: "commits", label: "Commits" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setSeriesMode(opt.id);
+                  setReplaySeed((s) => s + 1);
+                }}
+                aria-pressed={seriesMode === opt.id}
+                className={`min-h-[34px] rounded-[7px] px-2.5 text-xs font-medium transition-colors ${
+                  seriesMode === opt.id
+                    ? "bg-[var(--surface)] text-[var(--foreground)] shadow-xs"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Trend time range"
+            className="inline-flex rounded-[10px] border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+          >
+            {([7, 30] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => {
+                  onChangeDays(option);
+                  setReplaySeed((s) => s + 1);
+                }}
+                aria-pressed={days === option}
+                className={`min-h-[34px] rounded-[7px] px-3 text-xs font-medium transition-colors ${
+                  days === option
+                    ? "bg-[var(--surface)] text-[var(--foreground)] shadow-xs"
+                    : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {option}d
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {totalInRange === 0 ? (
-        <div className="mt-6 flex h-52 items-center justify-center rounded-[12px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 text-center">
+      {totals.total === 0 ? (
+        <div className="mt-6 flex h-56 items-center justify-center rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 text-center">
           <p className="text-sm text-[var(--muted)]">
-            No deployments recorded in the last {days} days for this scope.
+            No Vercel deployments or GitHub commits recorded in the last {days}{" "}
+            days.
           </p>
         </div>
       ) : (
-        <div className="mt-4 h-56 w-full sm:h-64">
+        <div className="mt-4 h-60 w-full sm:h-72">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart
+            <AreaChart
+              key={`${days}-${seriesMode}-${replaySeed}`}
               data={series}
-              margin={{ top: 8, right: 8, left: -18, bottom: 0 }}
+              margin={{ top: 12, right: 12, left: -18, bottom: 0 }}
             >
+              <defs>
+                <linearGradient id="emeraldAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor="var(--primary)"
+                    stopOpacity={0.34}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--primary)"
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+                <linearGradient id="commitAreaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#16A36A" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#16A36A" stopOpacity={0.01} />
+                </linearGradient>
+              </defs>
+
               <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
+                horizontal={false}
+                vertical={true}
                 stroke="var(--border)"
+                strokeOpacity={0.75}
               />
               <XAxis
                 dataKey="label"
                 tick={{ fill: "var(--muted)", fontSize: 11 }}
                 tickLine={false}
                 axisLine={{ stroke: "var(--border)" }}
-                minTickGap={days === 30 ? 24 : 8}
+                minTickGap={days === 30 ? 22 : 6}
               />
               <YAxis
                 allowDecimals={false}
@@ -148,63 +281,81 @@ export function DeploymentActivityChart({
                 axisLine={false}
               />
               <Tooltip
-                cursor={{ fill: "var(--surface-muted)", opacity: 0.7 }}
-                contentStyle={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border)",
-                  borderRadius: "12px",
-                  fontSize: "12px",
-                  color: "var(--foreground)",
+                content={<TradeTrendTooltip />}
+                cursor={{
+                  stroke: "var(--primary)",
+                  strokeWidth: 1.2,
+                  strokeDasharray: "4 4",
                 }}
               />
-              <Bar
-                dataKey="ready"
-                name="Ready"
-                stackId="dep"
-                fill="var(--success)"
-                radius={[0, 0, 0, 0]}
-              />
-              <Bar
-                dataKey="other"
-                name="In progress / Canceled"
-                stackId="dep"
-                fill="var(--primary)"
-                radius={[0, 0, 0, 0]}
-              />
-              <Bar
-                dataKey="failed"
-                name="Error"
-                stackId="dep"
-                fill="var(--danger)"
-                radius={[4, 4, 0, 0]}
-              />
-            </BarChart>
+
+              {seriesMode !== "commits" ? (
+                <Area
+                  type="monotone"
+                  dataKey="deploys"
+                  name="Vercel Deploys"
+                  stroke="var(--primary)"
+                  strokeWidth={2.5}
+                  fill="url(#emeraldAreaFill)"
+                  activeDot={{
+                    r: 6,
+                    fill: "var(--primary)",
+                    stroke: "#FFFFFF",
+                    strokeWidth: 2.5,
+                  }}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={1100}
+                  animationEasing="ease-out"
+                />
+              ) : null}
+
+              {seriesMode !== "deploys" ? (
+                <Area
+                  type="monotone"
+                  dataKey="commits"
+                  name="GitHub Commits"
+                  stroke="#16A36A"
+                  strokeWidth={2.2}
+                  strokeDasharray={seriesMode === "combined" ? "5 3" : undefined}
+                  fill={
+                    seriesMode === "commits"
+                      ? "url(#commitAreaFill)"
+                      : "transparent"
+                  }
+                  activeDot={{
+                    r: 5,
+                    fill: "#16A36A",
+                    stroke: "#FFFFFF",
+                    strokeWidth: 2,
+                  }}
+                  isAnimationActive={!reducedMotion}
+                  animationDuration={1300}
+                  animationEasing="ease-out"
+                />
+              ) : null}
+            </AreaChart>
           </ResponsiveContainer>
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-xs bg-[var(--success)]"
-          />
-          Ready ({totalReady})
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-xs bg-[var(--primary)]"
-          />
-          Building / Other ({totalInRange - totalReady - totalFailed})
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-xs bg-[var(--danger)]"
-          />
-          Error ({totalFailed})
-        </span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]"
+            />
+            Vercel Deploys ({totals.deploys})
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="h-2.5 w-2.5 rounded-full bg-[#16A36A]"
+            />
+            GitHub Commits ({totals.commits})
+          </span>
+        </div>
+        <span>Hover chart points for daily breakdown</span>
       </div>
     </section>
   );
