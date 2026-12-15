@@ -2,23 +2,23 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f3f6fb;
+  --background: #f2f5fa;
   --surface: #ffffff;
-  --surface-muted: #f6f9fd;
+  --surface-muted: #f5f8fc;
   --foreground: #111827;
   --muted: #5c6773;
-  --border: #e3eaf3;
-  --primary: #366fc9;
-  --primary-fill: #366fc9;
-  --primary-hover: #2b5cb0;
-  --primary-soft: #eaf2ff;
-  --primary-soft-text: #2556a8;
-  --sidebar-bg: #366fc9;
+  --border: #e1e8f2;
+  --primary: #1e3a8a;
+  --primary-fill: #1e3a8a;
+  --primary-hover: #172e6e;
+  --primary-soft: #e8eef9;
+  --primary-soft-text: #1e3a8a;
+  --sidebar-bg: #1e3a8a;
   --sidebar-fg: #ffffff;
   --sidebar-muted: rgba(255, 255, 255, 0.8);
-  --sidebar-active-bg: rgba(255, 255, 255, 0.18);
-  --sidebar-border: rgba(255, 255, 255, 0.18);
-  --chart-vercel: #3b82f6;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --sidebar-border: rgba(255, 255, 255, 0.16);
+  --chart-vercel: #1d4ed8;
   --chart-github: #d97706;
   --chart-github-text: #b45309;
   --success: #16a36a;
@@ -30,28 +30,28 @@
   --danger: #e5484d;
   --danger-bg: #fef2f2;
   --danger-text: #c92a32;
-  --info: #366fc9;
+  --info: #1e3a8a;
   --panel-shadow: 0 6px 24px rgba(16, 24, 40, 0.045);
 }
 
 html.dark {
-  --background: #0b1018;
+  --background: #090e17;
   --surface: #121a26;
   --surface-muted: #182233;
   --foreground: #f1f5fb;
   --muted: #9aa7bc;
   --border: #253247;
-  --primary: #6b9eff;
-  --primary-fill: #2f62b8;
-  --primary-hover: #3b72cf;
-  --primary-soft: #182a4a;
+  --primary: #60a5fa;
+  --primary-fill: #1e40af;
+  --primary-hover: #1e3a8a;
+  --primary-soft: #172a52;
   --primary-soft-text: #9ec0ff;
-  --sidebar-bg: #17325d;
+  --sidebar-bg: #0f2557;
   --sidebar-fg: #ffffff;
-  --sidebar-muted: rgba(255, 255, 255, 0.76);
+  --sidebar-muted: rgba(255, 255, 255, 0.78);
   --sidebar-active-bg: rgba(255, 255, 255, 0.14);
   --sidebar-border: rgba(255, 255, 255, 0.14);
-  --chart-vercel: #60a5fa;
+  --chart-vercel: #3b82f6;
   --chart-github: #f59e0b;
   --chart-github-text: #fbbf24;
   --success: #35c58a;

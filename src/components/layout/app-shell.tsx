@@ -156,7 +156,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <div className="flex min-h-screen w-full bg-[var(--background)]">
-          {/* Desktop / Tablet Sidebar: Soft Blue Navigation */}
+          {/* Desktop / Tablet Sidebar: Deep Royal Blue Navigation */}
           <aside
             aria-label="Primary navigation"
             className={cn(
