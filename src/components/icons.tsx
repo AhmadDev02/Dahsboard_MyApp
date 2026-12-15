@@ -1,25 +1,34 @@
+import Image from "next/image";
 import type { SVGProps } from "react";
+import { cn } from "@/lib/format";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-export function BrandMark({ className = "h-8 w-8", ...props }: IconProps) {
+export function BrandMark({ className = "h-9 w-9" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-      className={className}
-      {...props}
+    <span
+      className={cn(
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white dark:bg-black",
+        className
+      )}
     >
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#F59E0B" />
-      <path
-        d="M9.5 11.5H22.5L9.5 20.5H22.5"
-        stroke="#FFFFFF"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <Image
+        src="/logo-light.png"
+        alt=""
+        width={36}
+        height={36}
+        priority
+        className="block h-full w-full object-contain dark:hidden"
       />
-    </svg>
+      <Image
+        src="/logo-dark.png"
+        alt=""
+        width={36}
+        height={36}
+        priority
+        className="hidden h-full w-full object-contain dark:block"
+      />
+    </span>
   );
 }
 
