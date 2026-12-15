@@ -11,14 +11,14 @@ export function BrandMark({ className = "h-8 w-8", ...props }: IconProps) {
       className={className}
       {...props}
     >
-      <rect x="1" y="1" width="30" height="30" rx="9" fill="#FFFFFF" />
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="#F59E0B" />
       <path
-        d="M16 7.5L24 22.5H8L16 7.5Z"
-        stroke="#1E3A8A"
-        strokeWidth="2.1"
+        d="M9.5 11.5H22.5L9.5 20.5H22.5"
+        stroke="#FFFFFF"
+        strokeWidth="2.4"
+        strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M16 14L19.3 20H12.7L16 14Z" fill="#1E3A8A" />
     </svg>
   );
 }

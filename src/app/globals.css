@@ -2,58 +2,48 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f2f5fa;
+  --background: #f4f4f5;
   --surface: #ffffff;
-  --surface-muted: #f5f8fc;
-  --foreground: #111827;
-  --muted: #5c6773;
-  --border: #e1e8f2;
-  --primary: #1e3a8a;
-  --primary-fill: #1e3a8a;
-  --primary-hover: #172e6e;
-  --primary-soft: #e8eef9;
-  --primary-soft-text: #1e3a8a;
-  --sidebar-bg: #1e3a8a;
-  --sidebar-fg: #ffffff;
-  --sidebar-muted: rgba(255, 255, 255, 0.8);
-  --sidebar-active-bg: rgba(255, 255, 255, 0.16);
-  --sidebar-border: rgba(255, 255, 255, 0.16);
-  --chart-vercel: #1d4ed8;
-  --chart-github: #d97706;
-  --chart-github-text: #b45309;
-  --success: #16a36a;
+  --surface-muted: #f7f7f8;
+  --foreground: #18181b;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --primary: #2563eb;
+  --primary-fill: #18181b;
+  --primary-hover: #27272a;
+  --primary-soft: #eef2ff;
+  --primary-soft-text: #1d4ed8;
+  --chart-vercel: #2563eb;
+  --chart-github: #db2777;
+  --chart-github-text: #be185d;
+  --success: #16a34a;
   --success-bg: #ecfdf5;
   --success-text: #117a4f;
-  --warning: #e99a25;
+  --warning: #d97706;
   --warning-bg: #fffbeb;
   --warning-text: #9a5b04;
   --danger: #e5484d;
   --danger-bg: #fef2f2;
   --danger-text: #c92a32;
-  --info: #1e3a8a;
-  --panel-shadow: 0 6px 24px rgba(16, 24, 40, 0.045);
+  --info: #2563eb;
+  --panel-shadow: 0 2px 14px rgba(15, 23, 42, 0.04);
 }
 
 html.dark {
-  --background: #090e17;
-  --surface: #121a26;
-  --surface-muted: #182233;
-  --foreground: #f1f5fb;
-  --muted: #9aa7bc;
-  --border: #253247;
+  --background: #0b0d11;
+  --surface: #14171d;
+  --surface-muted: #1b1f27;
+  --foreground: #f4f4f5;
+  --muted: #9ca3af;
+  --border: #262b35;
   --primary: #60a5fa;
-  --primary-fill: #1e40af;
-  --primary-hover: #1e3a8a;
-  --primary-soft: #172a52;
-  --primary-soft-text: #9ec0ff;
-  --sidebar-bg: #0f2557;
-  --sidebar-fg: #ffffff;
-  --sidebar-muted: rgba(255, 255, 255, 0.78);
-  --sidebar-active-bg: rgba(255, 255, 255, 0.14);
-  --sidebar-border: rgba(255, 255, 255, 0.14);
-  --chart-vercel: #3b82f6;
-  --chart-github: #f59e0b;
-  --chart-github-text: #fbbf24;
+  --primary-fill: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #1a2438;
+  --primary-soft-text: #93c5fd;
+  --chart-vercel: #60a5fa;
+  --chart-github: #f472b6;
+  --chart-github-text: #f472b6;
   --success: #35c58a;
   --success-bg: #0f291e;
   --success-text: #4ade80;
@@ -63,7 +53,7 @@ html.dark {
   --danger: #ff6b72;
   --danger-bg: #2f1418;
   --danger-text: #ff8a90;
-  --info: #6b9eff;
+  --info: #60a5fa;
   --panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -81,8 +71,8 @@ html.dark {
   body {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI",
-      sans-serif;
+    font-family: var(--font-jakarta), -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
@@ -126,6 +116,47 @@ html.dark {
 
 .panel-elevated {
   box-shadow: var(--panel-shadow);
+}
+
+.striped-bar-green {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #22c55e,
+    #22c55e 4px,
+    #16a34a 4px,
+    #16a34a 7px
+  );
+}
+
+.striped-bar-blue {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #60a5fa,
+    #60a5fa 4px,
+    #2563eb 4px,
+    #2563eb 7px
+  );
+}
+
+.striped-bar-rose {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #f472b6,
+    #f472b6 4px,
+    #db2777 4px,
+    #db2777 7px
+  );
+}
+
+.insight-mesh-card {
+  background:
+    linear-gradient(
+      to top right,
+      rgba(17, 24, 39, 0.92) 0%,
+      rgba(24, 38, 66, 0.78) 52%,
+      rgba(24, 38, 66, 0.25) 100%
+    ),
+    linear-gradient(125deg, #16233b 0%, #24406e 48%, #c77b3d 84%, #f4be7e 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
