@@ -39,11 +39,11 @@ html.dark {
   --muted: #9aa8a3;
   --border: #24323b;
   --primary: #4bb892;
-  --primary-fill: #1f634d;
-  --primary-hover: #287a5f;
+  --primary-fill: #246b53;
+  --primary-hover: #2e7d63;
   --primary-soft: #143228;
   --primary-soft-text: #8ee0c1;
-  --sidebar-bg: #10241e;
+  --sidebar-bg: #184939;
   --sidebar-fg: #ffffff;
   --sidebar-muted: rgba(255, 255, 255, 0.72);
   --sidebar-active-bg: rgba(255, 255, 255, 0.14);
