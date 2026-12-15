@@ -211,7 +211,7 @@ export default function SettingsPage() {
                   Theme Mode
                 </p>
                 <p className="text-xs text-[var(--muted)]">
-                  Current: {theme === "dark" ? "Dark slate & emerald" : "Light white & emerald"}
+                  Current: {theme === "dark" ? "Dark slate & soft blue" : "Light white & soft blue"}
                 </p>
               </div>
               <button

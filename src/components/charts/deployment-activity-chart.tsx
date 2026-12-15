@@ -97,14 +97,26 @@ function TradeTrendTooltip({ active, payload }: CustomTooltipProps) {
       <p className="mb-1.5 font-medium text-[var(--muted)]">{point.dateKey}</p>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <p className="text-[11px] text-[var(--muted)]">Vercel Deploys</p>
-          <p className="mt-0.5 text-sm font-semibold text-[var(--foreground)] tabular-nums">
+          <p className="flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-[var(--chart-vercel)]"
+            />
+            <span>Vercel Deploys</span>
+          </p>
+          <p className="mt-0.5 text-sm font-semibold text-[var(--primary-soft-text)] tabular-nums">
             {point.deploys}
           </p>
         </div>
         <div>
-          <p className="text-[11px] text-[var(--muted)]">GitHub Commits</p>
-          <p className="mt-0.5 text-sm font-semibold text-[var(--primary-soft-text)] tabular-nums">
+          <p className="flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-[var(--chart-github)]"
+            />
+            <span>GitHub Commits</span>
+          </p>
+          <p className="mt-0.5 text-sm font-semibold text-[var(--chart-github-text)] tabular-nums">
             {point.commits}
           </p>
         </div>
@@ -243,21 +255,29 @@ export function DeploymentActivityChart({
               margin={{ top: 12, right: 12, left: -18, bottom: 0 }}
             >
               <defs>
-                <linearGradient id="emeraldAreaFill" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="vercelBlueFill" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="0%"
-                    stopColor="var(--primary)"
-                    stopOpacity={0.34}
+                    stopColor="var(--chart-vercel)"
+                    stopOpacity={0.32}
                   />
                   <stop
                     offset="95%"
-                    stopColor="var(--primary)"
+                    stopColor="var(--chart-vercel)"
                     stopOpacity={0.02}
                   />
                 </linearGradient>
-                <linearGradient id="commitAreaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#16A36A" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#16A36A" stopOpacity={0.01} />
+                <linearGradient id="githubAmberFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor="var(--chart-github)"
+                    stopOpacity={0.28}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--chart-github)"
+                    stopOpacity={0.01}
+                  />
                 </linearGradient>
               </defs>
 
@@ -283,7 +303,7 @@ export function DeploymentActivityChart({
               <Tooltip
                 content={<TradeTrendTooltip />}
                 cursor={{
-                  stroke: "var(--primary)",
+                  stroke: "var(--chart-vercel)",
                   strokeWidth: 1.2,
                   strokeDasharray: "4 4",
                 }}
@@ -294,12 +314,12 @@ export function DeploymentActivityChart({
                   type="monotone"
                   dataKey="deploys"
                   name="Vercel Deploys"
-                  stroke="var(--primary)"
+                  stroke="var(--chart-vercel)"
                   strokeWidth={2.5}
-                  fill="url(#emeraldAreaFill)"
+                  fill="url(#vercelBlueFill)"
                   activeDot={{
                     r: 6,
-                    fill: "var(--primary)",
+                    fill: "var(--chart-vercel)",
                     stroke: "#FFFFFF",
                     strokeWidth: 2.5,
                   }}
@@ -314,19 +334,15 @@ export function DeploymentActivityChart({
                   type="monotone"
                   dataKey="commits"
                   name="GitHub Commits"
-                  stroke="#16A36A"
-                  strokeWidth={2.2}
-                  strokeDasharray={seriesMode === "combined" ? "5 3" : undefined}
-                  fill={
-                    seriesMode === "commits"
-                      ? "url(#commitAreaFill)"
-                      : "transparent"
-                  }
+                  stroke="var(--chart-github)"
+                  strokeWidth={2.4}
+                  strokeDasharray={seriesMode === "combined" ? "6 3" : undefined}
+                  fill="url(#githubAmberFill)"
                   activeDot={{
-                    r: 5,
-                    fill: "#16A36A",
+                    r: 6,
+                    fill: "var(--chart-github)",
                     stroke: "#FFFFFF",
-                    strokeWidth: 2,
+                    strokeWidth: 2.5,
                   }}
                   isAnimationActive={!reducedMotion}
                   animationDuration={1300}
@@ -343,14 +359,14 @@ export function DeploymentActivityChart({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]"
+              className="h-2.5 w-2.5 rounded-full bg-[var(--chart-vercel)]"
             />
             Vercel Deploys ({totals.deploys})
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[#16A36A]"
+              className="h-2.5 w-2.5 rounded-full bg-[var(--chart-github)]"
             />
             GitHub Commits ({totals.commits})
           </span>

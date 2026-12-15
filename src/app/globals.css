@@ -2,22 +2,25 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4f7f5;
+  --background: #f3f6fb;
   --surface: #ffffff;
-  --surface-muted: #f6f9f7;
+  --surface-muted: #f6f9fd;
   --foreground: #111827;
-  --muted: #59656c;
-  --border: #e3eae6;
-  --primary: #2e7d63;
-  --primary-fill: #2e7d63;
-  --primary-hover: #256952;
-  --primary-soft: #e7f3ee;
-  --primary-soft-text: #1f5e49;
-  --sidebar-bg: #2e7d63;
+  --muted: #5c6773;
+  --border: #e3eaf3;
+  --primary: #366fc9;
+  --primary-fill: #366fc9;
+  --primary-hover: #2b5cb0;
+  --primary-soft: #eaf2ff;
+  --primary-soft-text: #2556a8;
+  --sidebar-bg: #366fc9;
   --sidebar-fg: #ffffff;
-  --sidebar-muted: rgba(255, 255, 255, 0.78);
+  --sidebar-muted: rgba(255, 255, 255, 0.8);
   --sidebar-active-bg: rgba(255, 255, 255, 0.18);
-  --sidebar-border: rgba(255, 255, 255, 0.16);
+  --sidebar-border: rgba(255, 255, 255, 0.18);
+  --chart-vercel: #3b82f6;
+  --chart-github: #d97706;
+  --chart-github-text: #b45309;
   --success: #16a36a;
   --success-bg: #ecfdf5;
   --success-text: #117a4f;
@@ -27,27 +30,30 @@
   --danger: #e5484d;
   --danger-bg: #fef2f2;
   --danger-text: #c92a32;
-  --info: #2e7d63;
+  --info: #366fc9;
   --panel-shadow: 0 6px 24px rgba(16, 24, 40, 0.045);
 }
 
 html.dark {
-  --background: #0b1117;
-  --surface: #121b22;
-  --surface-muted: #18242c;
-  --foreground: #f1f5f3;
-  --muted: #9aa8a3;
-  --border: #24323b;
-  --primary: #4bb892;
-  --primary-fill: #246b53;
-  --primary-hover: #2e7d63;
-  --primary-soft: #143228;
-  --primary-soft-text: #8ee0c1;
-  --sidebar-bg: #184939;
+  --background: #0b1018;
+  --surface: #121a26;
+  --surface-muted: #182233;
+  --foreground: #f1f5fb;
+  --muted: #9aa7bc;
+  --border: #253247;
+  --primary: #6b9eff;
+  --primary-fill: #2f62b8;
+  --primary-hover: #3b72cf;
+  --primary-soft: #182a4a;
+  --primary-soft-text: #9ec0ff;
+  --sidebar-bg: #17325d;
   --sidebar-fg: #ffffff;
-  --sidebar-muted: rgba(255, 255, 255, 0.72);
+  --sidebar-muted: rgba(255, 255, 255, 0.76);
   --sidebar-active-bg: rgba(255, 255, 255, 0.14);
   --sidebar-border: rgba(255, 255, 255, 0.14);
+  --chart-vercel: #60a5fa;
+  --chart-github: #f59e0b;
+  --chart-github-text: #fbbf24;
   --success: #35c58a;
   --success-bg: #0f291e;
   --success-text: #4ade80;
@@ -57,7 +63,7 @@ html.dark {
   --danger: #ff6b72;
   --danger-bg: #2f1418;
   --danger-text: #ff8a90;
-  --info: #4bb892;
+  --info: #6b9eff;
   --panel-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
