@@ -273,16 +273,67 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 pb-24 text-xs text-[var(--muted)] sm:px-6 lg:px-8 md:pb-4">
-        <div className="flex flex-col items-center justify-between gap-1.5 sm:flex-row">
-          <span>My AhDev App Dashboard</span>
-          <span>
-            Made by{" "}
-            <span className="font-semibold text-[var(--foreground)]">
-              ahdev02
-            </span>
-          </span>
+      {/* Footer (Minimal Split Horizontal Style) */}
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-6 pb-24 text-[13px] text-[var(--muted)] sm:px-6 lg:px-8 md:pb-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 md:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <span>© 2026 Made by ahdev02</span>
+            <Link
+              href="/"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Overview
+            </Link>
+            <Link
+              href="/projects"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Projects
+            </Link>
+            <Link
+              href="/github"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              GitHub
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <Link
+              href="/deployments"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Deployments
+            </Link>
+            <Link
+              href="/storage"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Storage
+            </Link>
+            <Link
+              href="/settings"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Settings
+            </Link>
+            <a
+              href="https://vercel.com/docs/rest-api"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              Vercel API
+            </a>
+            <a
+              href="https://docs.github.com/en/rest?apiVersion=2026-03-10"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-[var(--foreground)]"
+            >
+              GitHub API
+            </a>
+          </div>
         </div>
       </footer>
 

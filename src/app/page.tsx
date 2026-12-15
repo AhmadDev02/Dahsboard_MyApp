@@ -364,23 +364,43 @@ export default function OverviewPage() {
                   {
                     label: "Total Projects",
                     value: metrics.totalProjects,
+                    detail: `${metrics.readyProjects} production ready`,
+                    href: "/projects",
                   },
                   {
                     label: "Prod Ready",
                     value: metrics.readyProjects,
+                    detail: `${metrics.readyPct}% ready rate`,
+                    href: "/projects",
                     highlight: true,
                   },
                   {
                     label: `Deploys (${timeRange}d)`,
                     value: metrics.totalDeployments,
+                    detail: `${metrics.readyDeployments} ready, ${metrics.failedDeployments} failed`,
+                    href: "/deployments",
                   },
                   {
                     label: "GitHub Repos",
-                    value: github?.configured ? metrics.githubReposCount : "-",
+                    value: github?.configured ? metrics.githubReposCount : 0,
+                    displayValue: github?.configured
+                      ? metrics.githubReposCount
+                      : "-",
+                    detail: github?.configured
+                      ? `Synced from @${github.user?.login ?? "github"}`
+                      : "Connect GitHub account",
+                    href: "/github",
                   },
                   {
                     label: `Commits (${timeRange}d)`,
-                    value: github?.configured ? metrics.githubCommitsTotal : "-",
+                    value: github?.configured ? metrics.githubCommitsTotal : 0,
+                    displayValue: github?.configured
+                      ? metrics.githubCommitsTotal
+                      : "-",
+                    detail: github?.configured
+                      ? `Across active repos (${timeRange}d)`
+                      : "Connect GitHub account",
+                    href: "/github",
                   },
                 ]}
               />

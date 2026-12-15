@@ -18,7 +18,10 @@ import type {
 
 export interface HeroMetricColumn {
   label: string;
-  value: string | number;
+  value: number;
+  displayValue?: string | number;
+  detail?: string;
+  href?: string;
   highlight?: boolean;
 }
 
@@ -120,6 +123,261 @@ function ZentraTooltip({ active, payload }: CustomTooltipProps) {
   );
 }
 
+function SteppedPipelineChart({
+  columns,
+  activeIndex,
+  onSelectIndex,
+}: {
+  columns: HeroMetricColumn[];
+  activeIndex: number;
+  onSelectIndex: (idx: number) => void;
+}) {
+  const maxVal = Math.max(1, ...columns.map((c) => c.value));
+  const colWidth = 140;
+  const barWidth = 104;
+  const chartHeight = 195;
+  const bottomY = 185;
+  const maxBarH = 145;
+
+  const rects = columns.map((col, idx) => {
+    const x = idx * colWidth;
+    const h =
+      col.value <= 0
+        ? 14
+        : Math.max(28, Math.round((col.value / maxVal) * maxBarH));
+    const y = bottomY - h;
+    return { col, idx, x, barX: x + 4, w: barWidth, y, h };
+  });
+
+  const activeRect = rects[activeIndex] ?? rects[0];
+  const yTicks = [
+    maxVal,
+    Math.round(maxVal * 0.75),
+    Math.round(maxVal * 0.5),
+    Math.round(maxVal * 0.25),
+    0,
+  ];
+
+  return (
+    <div className="mt-4 space-y-3">
+      <div className="relative flex items-stretch gap-2">
+        {/* Y-Axis Scale */}
+        <div
+          aria-hidden="true"
+          className="hidden w-8 shrink-0 flex-col justify-between py-2 text-right text-[11px] text-[var(--muted)] tabular-nums sm:flex"
+        >
+          {yTicks.map((t, i) => (
+            <span key={i}>{t}</span>
+          ))}
+        </div>
+
+        {/* Stepped Diagonal-Hatched SVG Pipeline */}
+        <div className="relative min-w-0 flex-1 overflow-hidden rounded-[16px]">
+          <svg
+            viewBox={`0 0 ${columns.length * colWidth} ${chartHeight}`}
+            className="h-48 w-full sm:h-52"
+            role="img"
+            aria-label="Stepped pipeline bar chart comparing projects, deployments, repositories, and commits"
+          >
+            <defs>
+              <pattern
+                id="funnelBlueHatch"
+                width="8"
+                height="8"
+                patternTransform="rotate(42 0 0)"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="8" height="8" fill="#3B82F6" fillOpacity="0.82" />
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="8"
+                  stroke="#FFFFFF"
+                  strokeOpacity="0.5"
+                  strokeWidth="2.4"
+                />
+              </pattern>
+
+              <pattern
+                id="funnelSlopeHatch"
+                width="8"
+                height="8"
+                patternTransform="rotate(42 0 0)"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="8" height="8" fill="#60A5FA" fillOpacity="0.34" />
+                <line
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="8"
+                  stroke="#FFFFFF"
+                  strokeOpacity="0.35"
+                  strokeWidth="2"
+                />
+              </pattern>
+
+              <linearGradient
+                id="funnelActiveBar"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop offset="0%" stopColor="#3B82F6" />
+                <stop offset="100%" stopColor="#1D4ED8" />
+              </linearGradient>
+
+              <linearGradient
+                id="funnelColumnGlow"
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.02" />
+                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.16" />
+              </linearGradient>
+            </defs>
+
+            {/* Vertical Column Dividers & Active Spotlight */}
+            {rects.map((r) => (
+              <g key={`bg-${r.idx}`}>
+                {r.idx === activeIndex ? (
+                  <rect
+                    x={r.x}
+                    y={0}
+                    width={colWidth - 2}
+                    height={bottomY}
+                    fill="url(#funnelColumnGlow)"
+                  />
+                ) : null}
+                {r.idx > 0 ? (
+                  <line
+                    x1={r.x}
+                    y1={4}
+                    x2={r.x}
+                    y2={bottomY}
+                    stroke="var(--border)"
+                    strokeWidth="1"
+                  />
+                ) : null}
+              </g>
+            ))}
+
+            {/* Diagonal Sloped Connectors Between Stages */}
+            {rects.slice(0, -1).map((curr, idx) => {
+              const next = rects[idx + 1];
+              const x1 = curr.barX + curr.w;
+              const x2 = next.barX;
+              const points = `${x1},${curr.y} ${x2},${next.y} ${x2},${bottomY} ${x1},${bottomY}`;
+              return (
+                <polygon
+                  key={`slope-${idx}`}
+                  points={points}
+                  fill="url(#funnelSlopeHatch)"
+                />
+              );
+            })}
+
+            {/* Stage Bars + Top Floating Cap Pills */}
+            {rects.map((r) => {
+              const isActive = r.idx === activeIndex;
+              return (
+                <g
+                  key={`bar-${r.idx}`}
+                  onMouseEnter={() => onSelectIndex(r.idx)}
+                  onClick={() => onSelectIndex(r.idx)}
+                  className="cursor-pointer"
+                >
+                  <rect
+                    x={r.barX}
+                    y={r.y}
+                    width={r.w}
+                    height={r.h}
+                    rx={2}
+                    fill={
+                      isActive
+                        ? "url(#funnelActiveBar)"
+                        : "url(#funnelBlueHatch)"
+                    }
+                    className="transition-all duration-300"
+                  />
+                  {/* Floating cap pill above bar */}
+                  <rect
+                    x={r.barX + r.w / 2 - 11}
+                    y={Math.max(4, r.y - 10)}
+                    width={22}
+                    height={4.5}
+                    rx={2.25}
+                    fill={isActive ? "#1D4ED8" : "#93C5FD"}
+                  />
+                  {/* Invisible full-column hit target */}
+                  <rect
+                    x={r.x}
+                    y={0}
+                    width={colWidth}
+                    height={bottomY}
+                    fill="transparent"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Floating Tooltip Pill positioned over active stage */}
+          {activeRect ? (
+            <div
+              className="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 sm:left-auto sm:right-3 sm:translate-x-0"
+            >
+              <div className="panel-elevated rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-1.5 text-xs backdrop-blur-xs">
+                <span className="font-semibold text-[var(--foreground)] tabular-nums">
+                  {activeRect.col.displayValue ?? activeRect.col.value}
+                </span>{" "}
+                <span className="text-[var(--muted)]">
+                  {activeRect.col.label}
+                </span>
+                {activeRect.col.detail ? (
+                  <>
+                    <span className="mx-1.5 text-[var(--border)]">|</span>
+                    <span className="font-medium text-[var(--primary-soft-text)]">
+                      {activeRect.col.detail}
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Stage Quick-Inspect Strip (functional replacement for Zentra bottom bar) */}
+      {activeRect ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs">
+          <div className="min-w-0">
+            <span className="font-semibold text-[var(--foreground)]">
+              {activeRect.col.label}:
+            </span>{" "}
+            <span className="text-[var(--muted)]">
+              {activeRect.col.detail ||
+                `${activeRect.col.displayValue ?? activeRect.col.value} recorded`}
+            </span>
+          </div>
+          {activeRect.col.href ? (
+            <Link
+              href={activeRect.col.href}
+              className="inline-flex min-h-[32px] shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary-soft-text)]"
+            >
+              Inspect {activeRect.col.label}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function DeploymentActivityChart({
   deployments,
   githubDailyCommits = [],
@@ -128,6 +386,26 @@ export function DeploymentActivityChart({
   summaryColumns,
   title = "Deployments & Coding Activity",
 }: DeploymentActivityChartProps) {
+  const supportsPipeline = Boolean(summaryColumns && summaryColumns.length > 0);
+
+  const [chartType, setChartType] = useState<"pipeline" | "trend">(() => {
+    if (!supportsPipeline) return "trend";
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem("vcc_chart_view");
+        if (saved === "trend" || saved === "pipeline") return saved;
+      } catch {
+        // Ignore storage error
+      }
+    }
+    return "pipeline";
+  });
+
+  const [activeStageIdx, setActiveStageIdx] = useState<number>(() => {
+    const highlighted = summaryColumns?.findIndex((c) => c.highlight) ?? -1;
+    return highlighted >= 0 ? highlighted : 0;
+  });
+
   const [seriesMode, setSeriesMode] = useState<
     "combined" | "deploys" | "commits"
   >("combined");
@@ -156,6 +434,18 @@ export function DeploymentActivityChart({
     return { deploys, commits, total: deploys + commits };
   }, [series]);
 
+  function handleSwitchChartType(nextType: "pipeline" | "trend") {
+    setChartType(nextType);
+    setReplaySeed((s) => s + 1);
+    try {
+      localStorage.setItem("vcc_chart_view", nextType);
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  const activeView = supportsPipeline ? chartType : "trend";
+
   return (
     <section className="panel-elevated flex h-full flex-col justify-between rounded-[22px] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
       <div>
@@ -171,36 +461,72 @@ export function DeploymentActivityChart({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Chart series mode"
-              className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-muted)] p-1"
-            >
-              {(
-                [
-                  { id: "combined", label: "All" },
-                  { id: "deploys", label: "Vercel" },
-                  { id: "commits", label: "GitHub" },
-                ] as const
-              ).map((opt) => (
+            {/* Switcher between Pipeline Funnel Chart and Daily Trend Area Chart */}
+            {supportsPipeline ? (
+              <div
+                role="group"
+                aria-label="Chart visualization style"
+                className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+              >
                 <button
-                  key={opt.id}
                   type="button"
-                  onClick={() => {
-                    setSeriesMode(opt.id);
-                    setReplaySeed((s) => s + 1);
-                  }}
-                  aria-pressed={seriesMode === opt.id}
+                  onClick={() => handleSwitchChartType("pipeline")}
+                  aria-pressed={activeView === "pipeline"}
                   className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors ${
-                    seriesMode === opt.id
+                    activeView === "pipeline"
                       ? "bg-[#18181B] text-white dark:bg-[#F4F4F5] dark:text-[#18181B]"
                       : "text-[var(--muted)] hover:text-[var(--foreground)]"
                   }`}
                 >
-                  {opt.label}
+                  Pipeline
                 </button>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchChartType("trend")}
+                  aria-pressed={activeView === "trend"}
+                  className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors ${
+                    activeView === "trend"
+                      ? "bg-[#18181B] text-white dark:bg-[#F4F4F5] dark:text-[#18181B]"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  Trend
+                </button>
+              </div>
+            ) : null}
+
+            {activeView === "trend" ? (
+              <div
+                role="group"
+                aria-label="Chart series mode"
+                className="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+              >
+                {(
+                  [
+                    { id: "combined", label: "All" },
+                    { id: "deploys", label: "Vercel" },
+                    { id: "commits", label: "GitHub" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setSeriesMode(opt.id);
+                      setReplaySeed((s) => s + 1);
+                    }}
+                    aria-pressed={seriesMode === opt.id}
+                    className={`min-h-[32px] rounded-full px-3 text-xs font-medium transition-colors ${
+                      seriesMode === opt.id
+                        ? "bg-[var(--surface)] text-[var(--foreground)] shadow-xs"
+                        : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
 
             <div
               role="group"
@@ -237,180 +563,211 @@ export function DeploymentActivityChart({
           </div>
         </div>
 
-        {/* 5 Inline Stage Columns matching Zentra Payments Header */}
+        {/* 5 Interactive Stage Header Columns */}
         {summaryColumns && summaryColumns.length > 0 ? (
-          <div className="mt-5 grid grid-cols-2 gap-3 border-b border-[var(--border)] pb-4 sm:grid-cols-5">
-            {summaryColumns.map((col) => (
-              <div key={col.label} className="min-w-0">
-                <p
-                  className={`truncate text-[11px] font-medium ${
-                    col.highlight
-                      ? "text-[var(--foreground)]"
-                      : "text-[var(--muted)]"
+          <div className="mt-5 grid grid-cols-2 gap-2 border-b border-[var(--border)] pb-3 sm:grid-cols-5">
+            {summaryColumns.map((col, idx) => {
+              const isSelected =
+                activeView === "pipeline" ? activeStageIdx === idx : col.highlight;
+              return (
+                <button
+                  key={col.label}
+                  type="button"
+                  onClick={() => {
+                    setActiveStageIdx(idx);
+                    if (activeView !== "pipeline") {
+                      handleSwitchChartType("pipeline");
+                    }
+                  }}
+                  className={`rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-[var(--surface-muted)] ${
+                    isSelected ? "bg-[var(--surface-muted)]/70" : ""
                   }`}
                 >
-                  {col.label}
-                </p>
-                <p
-                  className={`mt-1 text-xl font-semibold tracking-tight tabular-nums ${
-                    col.highlight
-                      ? "text-[var(--foreground)]"
-                      : "text-[var(--muted)]"
-                  }`}
-                >
-                  {col.value}
-                </p>
-              </div>
-            ))}
+                  <p
+                    className={`truncate text-[11px] font-medium ${
+                      isSelected
+                        ? "text-[var(--foreground)]"
+                        : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {col.label}
+                  </p>
+                  <p
+                    className={`mt-1 text-xl font-semibold tracking-tight tabular-nums ${
+                      isSelected
+                        ? "text-[var(--foreground)]"
+                        : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {col.displayValue ?? col.value}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         ) : null}
       </div>
 
-      {totals.total === 0 ? (
-        <div className="mt-6 flex h-52 items-center justify-center rounded-[16px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 text-center">
-          <p className="text-sm text-[var(--muted)]">
-            No Vercel deployments or GitHub commits recorded in the last {days}{" "}
-            days.
-          </p>
-        </div>
+      {activeView === "pipeline" && summaryColumns ? (
+        <SteppedPipelineChart
+          columns={summaryColumns}
+          activeIndex={activeStageIdx}
+          onSelectIndex={setActiveStageIdx}
+        />
       ) : (
-        <div className="mt-4 h-56 w-full sm:h-64">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              key={`${days}-${seriesMode}-${replaySeed}`}
-              data={series}
-              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-            >
-              <defs>
-                <pattern
-                  id="zentraBlueStripes"
-                  width="8"
-                  height="8"
-                  patternTransform="rotate(42 0 0)"
-                  patternUnits="userSpaceOnUse"
+        <>
+          {totals.total === 0 ? (
+            <div className="mt-6 flex h-52 items-center justify-center rounded-[16px] border border-dashed border-[var(--border)] bg-[var(--surface-muted)]/60 p-4 text-center">
+              <p className="text-sm text-[var(--muted)]">
+                No Vercel deployments or GitHub commits recorded in the last{" "}
+                {days} days.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-4 h-56 w-full sm:h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  key={`${days}-${seriesMode}-${replaySeed}`}
+                  data={series}
+                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
                 >
-                  <rect width="8" height="8" fill="#2563EB" fillOpacity="0.22" />
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="8"
-                    stroke="#2563EB"
-                    strokeOpacity="0.48"
-                    strokeWidth="2.5"
-                  />
-                </pattern>
-                <linearGradient
-                  id="zentraRoseFill"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="var(--chart-github)"
-                    stopOpacity={0.22}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--chart-github)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-              </defs>
+                  <defs>
+                    <pattern
+                      id="zentraBlueStripes"
+                      width="8"
+                      height="8"
+                      patternTransform="rotate(42 0 0)"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <rect
+                        width="8"
+                        height="8"
+                        fill="#2563EB"
+                        fillOpacity="0.22"
+                      />
+                      <line
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="8"
+                        stroke="#2563EB"
+                        strokeOpacity="0.48"
+                        strokeWidth="2.5"
+                      />
+                    </pattern>
+                    <linearGradient
+                      id="zentraRoseFill"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor="var(--chart-github)"
+                        stopOpacity={0.22}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="var(--chart-github)"
+                        stopOpacity={0.02}
+                      />
+                    </linearGradient>
+                  </defs>
 
-              <CartesianGrid
-                horizontal={false}
-                vertical={true}
-                stroke="var(--border)"
-                strokeOpacity={0.8}
-              />
-              <XAxis
-                dataKey="label"
-                tick={{ fill: "var(--muted)", fontSize: 11 }}
-                tickLine={false}
-                axisLine={{ stroke: "var(--border)" }}
-                minTickGap={days === 30 ? 20 : 6}
-              />
-              <YAxis
-                allowDecimals={false}
-                tick={{ fill: "var(--muted)", fontSize: 11 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip
-                content={<ZentraTooltip />}
-                cursor={{
-                  stroke: "var(--chart-vercel)",
-                  strokeWidth: 1.5,
-                  strokeDasharray: "4 4",
-                }}
-              />
+                  <CartesianGrid
+                    horizontal={false}
+                    vertical={true}
+                    stroke="var(--border)"
+                    strokeOpacity={0.8}
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: "var(--muted)", fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={{ stroke: "var(--border)" }}
+                    minTickGap={days === 30 ? 20 : 6}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: "var(--muted)", fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip
+                    content={<ZentraTooltip />}
+                    cursor={{
+                      stroke: "var(--chart-vercel)",
+                      strokeWidth: 1.5,
+                      strokeDasharray: "4 4",
+                    }}
+                  />
 
-              {seriesMode !== "commits" ? (
-                <Area
-                  type="monotone"
-                  dataKey="deploys"
-                  name="Vercel Deploys"
-                  stroke="var(--chart-vercel)"
-                  strokeWidth={2.5}
-                  fill="url(#zentraBlueStripes)"
-                  activeDot={{
-                    r: 6,
-                    fill: "var(--chart-vercel)",
-                    stroke: "#FFFFFF",
-                    strokeWidth: 2.5,
-                  }}
-                  isAnimationActive={!reducedMotion}
-                  animationDuration={1100}
-                  animationEasing="ease-out"
+                  {seriesMode !== "commits" ? (
+                    <Area
+                      type="monotone"
+                      dataKey="deploys"
+                      name="Vercel Deploys"
+                      stroke="var(--chart-vercel)"
+                      strokeWidth={2.5}
+                      fill="url(#zentraBlueStripes)"
+                      activeDot={{
+                        r: 6,
+                        fill: "var(--chart-vercel)",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2.5,
+                      }}
+                      isAnimationActive={!reducedMotion}
+                      animationDuration={1100}
+                      animationEasing="ease-out"
+                    />
+                  ) : null}
+
+                  {seriesMode !== "deploys" ? (
+                    <Area
+                      type="monotone"
+                      dataKey="commits"
+                      name="GitHub Commits"
+                      stroke="var(--chart-github)"
+                      strokeWidth={2.3}
+                      fill="url(#zentraRoseFill)"
+                      activeDot={{
+                        r: 6,
+                        fill: "var(--chart-github)",
+                        stroke: "#FFFFFF",
+                        strokeWidth: 2.5,
+                      }}
+                      isAnimationActive={!reducedMotion}
+                      animationDuration={1300}
+                      animationEasing="ease-out"
+                    />
+                  ) : null}
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[var(--chart-vercel)]"
                 />
-              ) : null}
-
-              {seriesMode !== "deploys" ? (
-                <Area
-                  type="monotone"
-                  dataKey="commits"
-                  name="GitHub Commits"
-                  stroke="var(--chart-github)"
-                  strokeWidth={2.3}
-                  fill="url(#zentraRoseFill)"
-                  activeDot={{
-                    r: 6,
-                    fill: "var(--chart-github)",
-                    stroke: "#FFFFFF",
-                    strokeWidth: 2.5,
-                  }}
-                  isAnimationActive={!reducedMotion}
-                  animationDuration={1300}
-                  animationEasing="ease-out"
+                Vercel Deploys ({totals.deploys})
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-2.5 rounded-full bg-[var(--chart-github)]"
                 />
-              ) : null}
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+                GitHub Commits ({totals.commits})
+              </span>
+            </div>
+            <span>Hover chart for daily breakdown</span>
+          </div>
+        </>
       )}
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[var(--chart-vercel)]"
-            />
-            Vercel Deploys ({totals.deploys})
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className="h-2.5 w-2.5 rounded-full bg-[var(--chart-github)]"
-            />
-            GitHub Commits ({totals.commits})
-          </span>
-        </div>
-        <span>Hover chart for daily breakdown</span>
-      </div>
     </section>
   );
 }
